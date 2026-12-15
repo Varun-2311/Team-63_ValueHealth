@@ -192,4 +192,39 @@ def extract_bill(source: BillInput, provider: ExtractionProvider | None = None) 
             if evidence in text and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", evidence, re.I):
                 setattr(bill, field, value.upper() if field == "gst_number" else value)
                 bill.flags.append(f"llm_fill_{field}")
+    apply_model_judgements(bill, candidate, text)
     return bill
+
+
+def quoted(quote, text: str) -> bool:
+    """A model claim counts only when its quote is a non-trivial verbatim substring of the bill."""
+    return isinstance(quote, str) and 3 <= len(quote.strip()) <= 500 and quote.strip() in text
+
+
+def apply_model_judgements(bill: ExtractedBill, candidate: dict, text: str) -> None:
+    """Fields regex cannot read, each accepted only with verbatim evidence. The rules engine still decides."""
+    category = candidate.get("category")
+    # Only a reimbursable category may be filled. A model's "other" is a guess, not a printed fact,
+    # so the bill stays unidentified and goes to review (R12 needs_more_info) instead of a rejection.
+    if bill.category is None and category in CATEGORIES and category != "other" and quoted(candidate.get("category_quote"), text):
+        bill.category = category
+        bill.flags.append("llm_fill_category")
+
+    item = candidate.get("prohibited_item")
+    # Item rows only: labelled lines, "name | amount" rows and "name ..... amount" rows.
+    # Whole lines, so a quote may include the "Item:" label or stop at the item name.
+    item_lines = [line for line in text.splitlines()
+                  if re.match(r"\s*(?:item|description|particulars)\b", line, re.IGNORECASE)
+                  or re.search(r"\|\s*\d|\.{3,}\s*(?:₹|Rs\.?)?\s*\d", line)]
+    if not bill.prohibited_item and quoted(item, text) and any(item.strip() in line for line in item_lines):
+        bill.prohibited_item = True
+        bill.flags.append("llm_prohibited_item")
+
+    words = candidate.get("total_in_words")
+    if (isinstance(words, (int, float)) and not isinstance(words, bool) and bill.amount is not None
+            and quoted(candidate.get("total_in_words_quote"), text)
+            and re.search(r"[A-Za-z]{3,}", candidate["total_in_words_quote"])):
+        # Words state whole rupees; a gap above Rs 1 means the printed total cannot be verified (R5).
+        if abs(Decimal(str(words)) - bill.amount) > 1:
+            bill.ambiguous_total = True
+            bill.flags.append("llm_words_total_mismatch")
