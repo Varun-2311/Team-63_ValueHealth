@@ -11,3 +11,5 @@ The interactive reference is served at '/docs' and the current OpenAPI contract 
 | GET /claims/{claim_id}/audit | Reads the stored audit event and extracted facts |
 
 See [the sample claim](../examples/meal-claim.json) for the request shape. Each bill accepts either 'text' or 'pdf_base64'. PDF uploads must be unencrypted, up to 5 MiB and up to 25 pages, and the entire request is limited to 30 MiB. The submission timestamp needs a UTC offset. A malformed request or unreadable PDF yields 422, duplicate claim ID yields 409, missing claim yields 404, and an unavailable database yields 503. A duplicate bill yields a policy finding inside a normal decision response.
+
+GET /claims/{claim_id}/explanation returns source and explanation. The source is local for a deterministic answer or model for a verified response grounded in stored retrieval results. The endpoint cannot update the decision.

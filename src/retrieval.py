@@ -1,4 +1,5 @@
 """Rank policy clauses from extracted facts, independently of the final decision."""
+import json
 import re
 from decimal import Decimal
 
@@ -54,3 +55,25 @@ def explain(primary, retrieved):
         if hit["rule_id"] == primary.rule_id:
             return f'{primary.reason} Policy {primary.rule_id} — {hit["body"]}'
     return primary.reason
+
+
+def grounded_answer(result, provider):
+    """Use retrieved evidence after commit, outside the decision transaction."""
+    fallback = {"source": "local", "explanation": result.explanation or result.reason}
+    matching = next((hit for hit in result.retrieved_rules if hit.rule_id == result.rule_id), None)
+    if not matching or not hasattr(provider, "complete"):
+        return fallback
+    prompt = (
+        "Explain a fixed reimbursement decision using only the supplied evidence. "
+        "Return JSON with rule_id and quote. Select the most relevant complete sentence "
+        "verbatim from the matching policy clause. Never change the decision."
+    )
+    context = {"decision": result.decision, "reason": result.reason, "rule_id": result.rule_id,
+               "rules": [hit.model_dump() for hit in result.retrieved_rules]}
+    response = provider.complete(prompt, json.dumps(context))
+    if not response or response.get("rule_id") != result.rule_id:
+        return fallback
+    quote = response.get("quote")
+    if not isinstance(quote, str) or quote not in re.split(r"(?<=\.)\s+", matching.body):
+        return fallback
+    return {"source": "model", "explanation": f"{result.reason} Policy {result.rule_id} — {quote}"}

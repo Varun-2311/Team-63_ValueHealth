@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from src.extract import BillReadError, ExtractionProvider
 from src.llm import configured_extractor
 from src.models import ClaimInput, Decision
+from src.retrieval import grounded_answer
 from src.rules import POLICY_VERSION
 from src.store import ClaimExists, Store, database_url
 
@@ -102,6 +103,13 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
         if result is None:
             raise HTTPException(404, "Claim not found.")
         return result
+
+    @application.get("/claims/{claim_id}/explanation")
+    def explanation(claim_id: str):
+        result = store.get_decision(claim_id)
+        if result is None:
+            raise HTTPException(404, "Claim not found.")
+        return grounded_answer(result, provider)
 
     return application
 

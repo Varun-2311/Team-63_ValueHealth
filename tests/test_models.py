@@ -24,3 +24,17 @@ class ModelTests(unittest.TestCase):
     def test_retrieval_miss_keeps_verified_reason(self):
         finding = SimpleNamespace(rule_id="R6", reason="Daily limit exceeded.")
         self.assertEqual(explain(finding, [{"rule_id": "R1", "body": "Missing"}]), finding.reason)
+
+    def test_generated_citation_must_be_verbatim(self):
+        from unittest.mock import Mock
+        from src.models import PolicyHit
+        from src.retrieval import grounded_answer
+        provider = Mock()
+        result = SimpleNamespace(rule_id="R6", reason="Over cap.", explanation="Local answer.",
+                                 decision="reject", retrieved_rules=[
+                                     PolicyHit(rule_id="R6", body="Meals have a daily cap.", score=0.1)])
+        provider.complete.return_value = {"rule_id": "R6", "quote": "All meals approved."}
+        self.assertEqual(grounded_answer(result, provider)["source"], "local")
+        provider.complete.return_value = {"rule_id": "R6", "quote": "Meals have a daily cap."}
+        self.assertEqual(grounded_answer(result, provider)["source"], "model")
+        self.assertIn("Meals have a daily cap.", provider.complete.call_args.args[1])

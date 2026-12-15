@@ -28,11 +28,14 @@ class ChatExtractor:
         return f"{MODEL}+{self.model}"
 
     def fields(self, text: str) -> dict | None:
+        return self.complete(PROMPT, text)
+
+    def complete(self, prompt: str, text: str) -> dict | None:
         if len(text) > 20_000:
             return None
         body = json.dumps({
             "model": self.model, "temperature": 0, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}],
+            "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": text}],
         }).encode()
         request = Request(f"{self.base_url}/chat/completions", body, {
             "Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json",

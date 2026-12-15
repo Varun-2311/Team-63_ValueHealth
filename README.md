@@ -32,3 +32,9 @@ Evaluation and query-plan capture use disposable database schemas. The held-out 
 - [Evaluation](docs/evaluation.md) and [known limitations](docs/limitations.md)
 
 The initial branches are stacked in dependency order. The bootstrap branch integrates the data foundation, extraction, PostgreSQL policy engine, API and evaluation, and reproducible setup.
+
+## Receipt classification and retrieval
+
+When the category is missing, the extractor can use a local multinomial Naive Bayes classifier trained on independent synthetic descriptions. It abstains when evidence is weak. Explicit categories and recognized vendor patterns take priority. Generated development receipts already carry categories, so the decision benchmark does not measure classifier generalization.
+
+PostgreSQL ranks the top three policy clauses using English full-text search over extracted facts and database signals. The API returns retrieved_rules and explanation. GET /claims/{claim_id}/explanation optionally calls the configured model with those clauses and the fixed decision. The response must cite the right rule and quote a complete sentence verbatim. Failed validation or missing credentials use the local explanation. See [retrieval results](docs/evaluation.md).

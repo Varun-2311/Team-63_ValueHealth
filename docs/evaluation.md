@@ -13,3 +13,7 @@ The comparison includes a constant classifier that uses the development majority
 These results were captured on PostgreSQL 16.16. The checker matched all 16 development scenarios, and the headline score reflects known synthetic layouts and seeded examples. The heuristic misses late submissions, duplicate bills and meal-cap violations because its inputs omit submission dates and other claims. No held-out predictions have been generated for this starter.
 
 For the submission, align the exported columns and outcome strings with the official starter template. After the team freezes its approach, run 'python -m evaluation.run --split test' and commit the sealed-set predictions and results requested by the template. To score saved predictions without rerunning the checker, use 'python -m evaluation.run --split test --predictions PATH'.
+
+## Retrieval on generated development data
+
+Run python -m evaluation.retrieval after generating the dataset. The metric counts the expected rule anywhere in the first three results. Both methods use identical fact-derived terms without the predicted rule ID. Exact word overlap found 78/96 (81.25%). PostgreSQL English full-text ranking found 90/96 (93.75%). Stemming connected singular cab and hotel queries with plural policy wording. Six train claims missed R10 because the clause describes classes without naming the category. The final rule check still returned the correct citation. These results evaluate retrieval alone. The optional model is tested with mock responses.
