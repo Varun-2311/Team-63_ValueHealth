@@ -1,0 +1,28 @@
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; before indexes
+GroupAggregate  (cost=1346.19..1346.21 rows=1 width=36) (actual time=4.594..4.597 rows=0 loops=1)
+  Group Key: b.bill_date
+  Buffers: shared hit=542
+  ->  Sort  (cost=1346.19..1346.19 rows=1 width=9) (actual time=4.592..4.595 rows=0 loops=1)
+        Sort Key: b.bill_date
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=542
+        ->  Nested Loop Left Join  (cost=0.71..1346.18 rows=1 width=9) (actual time=4.586..4.588 rows=0 loops=1)
+              Filter: ((b.claim_id = 'LC-000042'::text) OR (d.decision = 'approve'::text))
+              Buffers: shared hit=542
+              ->  Nested Loop  (cost=0.42..1339.45 rows=1 width=19) (actual time=4.585..4.587 rows=0 loops=1)
+                    Buffers: shared hit=542
+                    ->  Seq Scan on claim c  (cost=0.00..1042.00 rows=25 width=10) (actual time=0.010..4.314 rows=25 loops=1)
+                          Filter: (employee_id = 'L-0042'::text)
+                          Rows Removed by Filter: 49975
+                          Buffers: shared hit=417
+                    ->  Index Scan using bill_pkey on bill b  (cost=0.42..11.89 rows=1 width=19) (actual time=0.010..0.010 rows=0 loops=25)
+                          Index Cond: (claim_id = c.claim_id)
+                          Filter: ((bill_date = ANY ('{2026-11-03}'::date[])) AND (category = 'meal'::text))
+                          Rows Removed by Filter: 2
+                          Buffers: shared hit=125
+              ->  Index Scan using decision_pkey on decision d  (cost=0.29..6.71 rows=1 width=18) (never executed)
+                    Index Cond: (claim_id = b.claim_id)
+Planning:
+  Buffers: shared hit=136
+Planning Time: 1.179 ms
+Execution Time: 4.643 ms

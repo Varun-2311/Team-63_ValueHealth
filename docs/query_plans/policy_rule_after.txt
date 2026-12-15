@@ -1,0 +1,8 @@
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; after indexes
+Seq Scan on policy_rule  (cost=0.00..1.01 rows=1 width=10) (actual time=0.007..0.007 rows=1 loops=1)
+  Filter: ((version = '1'::smallint) AND (rule_id = 'R6'::text))
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.085 ms
+Execution Time: 0.017 ms

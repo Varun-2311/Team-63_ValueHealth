@@ -1,9 +1,9 @@
-PostgreSQL 16.16; 50000 rows; before indexes
-Seq Scan on claim_history  (cost=0.00..1760.00 rows=1 width=8) (actual time=0.013..5.525 rows=1 loops=1)
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; before indexes
+Seq Scan on claim_history  (cost=0.00..1760.00 rows=1 width=8) (actual time=0.008..4.765 rows=1 loops=1)
   Filter: ((vendor_key = 'canopytable1'::text) AND (bill_key = 'c15011'::text) AND (bill_date = '2026-12-02'::date) AND (amount = 500.00))
   Rows Removed by Filter: 49999
   Buffers: shared hit=760
 Planning:
   Buffers: shared hit=9
-Planning Time: 0.122 ms
-Execution Time: 5.538 ms
+Planning Time: 0.104 ms
+Execution Time: 4.781 ms
