@@ -1,9 +1,9 @@
-PostgreSQL 16.16; 50000 rows; after indexes
-Index Only Scan using ix_history_employee_date on claim_history  (cost=0.41..4.50 rows=4 width=10) (actual time=0.370..0.372 rows=1 loops=1)
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; after indexes
+Index Only Scan using ix_history_employee_date on claim_history  (cost=0.41..4.50 rows=4 width=10) (actual time=0.026..0.027 rows=1 loops=1)
   Index Cond: ((employee_id = 'H-0001'::text) AND (bill_date >= '2026-02-01'::date) AND (bill_date <= '2026-02-28'::date))
   Heap Fetches: 0
   Buffers: shared hit=1 read=3
 Planning:
-  Buffers: shared hit=38
-Planning Time: 3.402 ms
-Execution Time: 0.409 ms
+  Buffers: shared hit=35
+Planning Time: 0.124 ms
+Execution Time: 0.037 ms

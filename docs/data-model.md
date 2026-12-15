@@ -6,6 +6,10 @@ The live identity index applies to complete, non-empty keys. 'ON CONFLICT DO NOT
 
 The history indexes serve three access paths: employee and date range, meals for an employee and date, and exact bill identity. The composite employee/date index covers category and amount. The meals index restricts its entries to meals. See [captured plans](query_plans/) or regenerate them using 'python -m scripts.explain'.
 
+The live-claims half of the meal-cap query (submitted claims and their meal bills, `MEAL_TOTALS` in `src/store.py`) uses the other two indexes. `ix_claim_employee` finds one employee's claims, and the partial `ix_bill_claim_day` finds their meal bills by day. On 50,000 live claims (100,000 bills), the plan changes from a sequential scan of `claim` (4.6 ms) to two index-only scans (0.25 ms); see `live_meal_total_before.txt` and `live_meal_total_after.txt`.
+
+Two lookups get no new index on purpose. The employee register is read by primary key once per claim (`employee_grade_*.txt`: an `employee_pkey` scan). `policy_rule` holds 26 rows, so PostgreSQL rightly picks a sequential scan over its primary key (`policy_rule_*.txt`: 0.01 ms); another index would only add write cost.
+
 On 50,000 rows, all three initial plans used sequential scans. The indexed run used index-only scans for the employee/date range and daily meal lookup and an index scan for duplicate identity. The captured timings describe a single local run.
 
 At higher volumes, monthly range partitions on 'bill_date' could prune employee/date and exact-identity queries. The date is already part of the unique identity. A near-duplicate lookup across dates would probe multiple partitions. Evaluate that tradeoff against production-like queries before adopting partitioning.

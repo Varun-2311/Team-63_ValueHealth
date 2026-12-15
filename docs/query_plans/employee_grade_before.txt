@@ -1,0 +1,8 @@
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; before indexes
+Index Scan using employee_pkey on employee  (cost=0.28..8.29 rows=1 width=3) (actual time=0.008..0.009 rows=1 loops=1)
+  Index Cond: (employee_id = 'L-0042'::text)
+  Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.072 ms
+Execution Time: 0.014 ms

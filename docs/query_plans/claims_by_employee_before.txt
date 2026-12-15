@@ -1,9 +1,9 @@
-PostgreSQL 16.16; 50000 rows; before indexes
-Seq Scan on claim_history  (cost=0.00..1635.00 rows=4 width=10) (actual time=1.076..4.211 rows=1 loops=1)
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; before indexes
+Seq Scan on claim_history  (cost=0.00..1635.00 rows=4 width=10) (actual time=0.624..3.733 rows=1 loops=1)
   Filter: ((bill_date >= '2026-02-01'::date) AND (bill_date <= '2026-02-28'::date) AND (employee_id = 'H-0001'::text))
   Rows Removed by Filter: 49999
   Buffers: shared hit=760
 Planning:
   Buffers: shared hit=35
-Planning Time: 1.468 ms
-Execution Time: 4.225 ms
+Planning Time: 0.453 ms
+Execution Time: 3.773 ms

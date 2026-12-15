@@ -1,11 +1,11 @@
-PostgreSQL 16.16; 50000 rows; before indexes
-GroupAggregate  (cost=0.00..1635.02 rows=1 width=36) (actual time=5.659..5.660 rows=1 loops=1)
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1); 50000 history rows, 100000 live bills; before indexes
+GroupAggregate  (cost=0.00..1635.02 rows=1 width=36) (actual time=2.901..2.902 rows=1 loops=1)
   Buffers: shared hit=760
-  ->  Seq Scan on claim_history  (cost=0.00..1635.00 rows=1 width=10) (actual time=0.020..5.638 rows=1 loops=1)
+  ->  Seq Scan on claim_history  (cost=0.00..1635.00 rows=1 width=10) (actual time=0.007..2.893 rows=1 loops=1)
         Filter: ((employee_id = 'E-C09-01'::text) AND (bill_date = '2026-12-02'::date) AND (category = 'meal'::text))
         Rows Removed by Filter: 49999
         Buffers: shared hit=760
 Planning:
   Buffers: shared hit=15
-Planning Time: 0.227 ms
-Execution Time: 5.692 ms
+Planning Time: 0.105 ms
+Execution Time: 2.924 ms
