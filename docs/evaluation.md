@@ -17,3 +17,23 @@ For the submission, align the exported columns and outcome strings with the offi
 ## Retrieval on generated development data
 
 Run python -m evaluation.retrieval after generating the dataset. The metric counts the expected rule anywhere in the first three results. Both methods use identical fact-derived terms without the predicted rule ID. Exact word overlap found 78/96 (81.25%). PostgreSQL English full-text ranking found 90/96 (93.75%). Stemming connected singular cab and hotel queries with plural policy wording. Six train claims missed R10 because the clause describes classes without naming the category. The final rule check still returned the correct citation. These results evaluate retrieval alone. The optional model is tested with mock responses.
+
+## Hard development set (before any tuning)
+
+Run 'python -m evaluation.run --split hard-dev'. The command prints and stores results per slice: seen versus unseen layout, and each messy-case tag. Captured on PostgreSQL 16 with the checker as merged at the 'test-sealed-hard' tag:
+
+| System | Correct decisions | Decision accuracy |
+| --- | ---: | ---: |
+| Majority baseline | 27 / 102 | 26.5% |
+| Threshold heuristic | 46 / 102 | 45.1% |
+| Database-backed checker | 95 / 102 | 93.1% |
+
+All seven errors are checker limitations. The labels are correct.
+
+| Bucket | Claims | Cause |
+| --- | ---: | --- |
+| Total in words disagrees with the digits | 3 | The extractor does not read amounts written in words, so R5 is missed and the claim is approved |
+| Alcohol named indirectly ('Lager pint', 'Dark rum 60ml') | 3 | The prohibited-item keyword list covers only beer, wine, whisky, vodka and tobacco terms, so R7 is missed |
+| No printed category, food items only | 1 | The classifier recognised one food word and abstained, so the claim went to needs more info under R12 |
+
+No held-out (hard-test) predictions have been generated. Unseen-layout performance is unmeasured until the final run.

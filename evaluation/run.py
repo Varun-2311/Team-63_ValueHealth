@@ -14,6 +14,8 @@ from src.store import database_url
 
 COLUMNS = ("claim_id", "decision", "rule_id")
 OUTCOMES = ("approve", "reject", "needs_more_info")
+SPLITS = ("dev", "test", "hard-dev", "hard-test")
+SEALED_LABELS = {"test": Path("data/sealed/test_labels.csv"), "hard-test": Path("data/sealed/hard_test_labels.csv")}
 BASELINE_RULE = {"meal": "R6", "cab": "R8", "hotel": "R9", "train": "R10", "other": "R12"}
 
 
@@ -30,6 +32,7 @@ def evaluate(labels: dict, predictions: dict) -> dict:
         raise ValueError("Predictions must contain exactly one row per labelled claim.")
     confusion = {expected: Counter() for expected in OUTCOMES}
     exact, rules, errors, by_scenario = 0, 0, [], defaultdict(Counter)
+    by_slice = defaultdict(Counter)  # hard set only: layout familiarity and messy-case tags
     for claim_id, label in labels.items():
         expected = (label["decision"], label["rule_id"])
         actual = predictions[claim_id]
@@ -39,6 +42,11 @@ def evaluate(labels: dict, predictions: dict) -> dict:
         bucket = by_scenario[label["scenario"]]
         bucket["total"] += 1
         bucket["decision_correct"] += expected[0] == actual[0]
+        slices = ([f"layout:{label['layout']}"] if label.get("layout") else []) + \
+            [f"tag:{tag}" for tag in (label.get("tags") or "").split(";") if tag]
+        for key in slices:
+            by_slice[key]["total"] += 1
+            by_slice[key]["decision_correct"] += expected[0] == actual[0]
         if expected != actual:
             errors.append({"claim_id": claim_id, "scenario": label["scenario"],
                            "expected": expected, "predicted": actual})
@@ -48,7 +56,7 @@ def evaluate(labels: dict, predictions: dict) -> dict:
         "decision_accuracy": sum(confusion[key][key] for key in OUTCOMES) / count,
         "rule_accuracy": rules / count, "both_correct": exact / count,
         "confusion_matrix": {key: {other: confusion[key][other] for other in OUTCOMES} for key in OUTCOMES},
-        "by_scenario": by_scenario, "errors": errors,
+        "by_scenario": by_scenario, "by_slice": by_slice, "errors": errors,
     }
 
 
@@ -93,7 +101,7 @@ def predict(data: Path, split: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    parser.add_argument("--split", choices=SPLITS, default="dev")
     parser.add_argument("--data", type=Path, default=Path(".data"))
     parser.add_argument("--predictions", type=Path, help="Score a saved CSV without database or model calls.")
     parser.add_argument("--output", type=Path, default=Path(".data/results"))
@@ -106,7 +114,7 @@ def main():
             write_predictions(args.output / f"{args.split}_{name}.csv", rows)
 
     # Inference above never reads outcomes. Labels enter only in the scoring phase.
-    label_file = args.data / "dev_labels.csv" if args.split == "dev" else Path("data/sealed/test_labels.csv")
+    label_file = SEALED_LABELS.get(args.split, args.data / f"{args.split}_labels.csv")
     with label_file.open(newline="", encoding="utf-8") as stream:
         labels = {row["claim_id"]: row for row in csv.DictReader(stream)}
     metrics = {name: evaluate(labels, rows) for name, rows in predictions.items()}
@@ -116,6 +124,8 @@ def main():
     for name, summary in metrics.items():
         print(f"{name:10} decision accuracy {summary['decision_accuracy']:.1%}, "
               f"rule accuracy {summary['rule_accuracy']:.1%} ({summary['claims']} claims)")
+    for key, counts in sorted(metrics["checker"]["by_slice"].items()):
+        print(f"  checker {key:28} {counts['decision_correct']}/{counts['total']}")
 
 
 if __name__ == "__main__":
