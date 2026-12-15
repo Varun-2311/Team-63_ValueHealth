@@ -7,15 +7,16 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-from scripts.database import isolated_store, load_history
+from scripts.database import isolated_store, load_seed
 from src.extract import EXTRACTOR_VERSION, extract_bill
 from src.models import ClaimInput
 from src.store import database_url
 
 COLUMNS = ("claim_id", "decision", "rule_id")
 OUTCOMES = ("approve", "reject", "needs_more_info")
-SPLITS = ("dev", "test", "hard-dev", "hard-test")
-SEALED_LABELS = {"test": Path("data/sealed/test_labels.csv"), "hard-test": Path("data/sealed/hard_test_labels.csv")}
+SPLITS = ("dev", "test", "hard-dev", "hard-test", "v2-dev", "v2-test")
+SEALED_LABELS = {"test": Path("data/sealed/test_labels.csv"), "hard-test": Path("data/sealed/hard_test_labels.csv"),
+                 "v2-test": Path("data/sealed/v2_test_labels.csv")}
 BASELINE_RULE = {"meal": "R6", "cab": "R8", "hotel": "R9", "train": "R10", "other": "R12"}
 
 
@@ -89,7 +90,7 @@ def predict(data: Path, split: str) -> dict:
     predictions = {"checker": {}, "majority": {}, "heuristic": {}}
     with isolated_store(database_url()) as store:
         store.initialize()
-        load_history(store, data / "history.csv")
+        load_seed(store, data)
         for claim in claims:
             bills = [extract_bill(source) for source in claim.bills]
             result = store.record(claim, bills, EXTRACTOR_VERSION)

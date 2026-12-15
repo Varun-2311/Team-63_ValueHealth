@@ -35,6 +35,7 @@ class ClaimInput(InputModel):
     travel_end: date | None = None
     submitted_at: AwareDatetime
     prior_approval_ref: str | None = Field(default=None, max_length=100)
+    manager_note: str | None = Field(default=None, max_length=1000)
     bills: list[BillInput] = Field(min_length=1, max_length=10)
 
 

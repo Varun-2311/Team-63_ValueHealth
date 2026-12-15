@@ -27,6 +27,27 @@ def load_history(store: Store, path: Path, *, if_empty=False) -> None:
                     copy.write(block)
 
 
+def load_register(store: Store, path: Path, *, if_empty=False) -> None:
+    """Load the employee register used by policy v2 (R14 and grade-based caps)."""
+    with store.connect() as db:
+        db.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK_KEY,))
+        if db.execute("SELECT EXISTS (SELECT 1 FROM employee) AS found").fetchone()["found"]:
+            if if_empty:
+                return
+            raise ValueError("The employee register is already loaded.")
+        with path.open("rb") as register, db.cursor() as cursor:
+            with cursor.copy("""
+                COPY employee (employee_id, grade, manager_id) FROM STDIN WITH (FORMAT CSV, HEADER MATCH)
+            """) as copy:
+                while block := register.read(128 * 1024):
+                    copy.write(block)
+
+
+def load_seed(store: Store, data: Path, *, if_empty=False) -> None:
+    load_history(store, data / "history.csv", if_empty=if_empty)
+    load_register(store, data / "employees.csv", if_empty=if_empty)
+
+
 @contextmanager
 def isolated_store(dsn: str):
     public = Store(dsn)
@@ -42,12 +63,12 @@ def isolated_store(dsn: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--history", type=Path, default=Path(".data/history.csv"))
+    parser.add_argument("--data", type=Path, default=Path(".data"))
     parser.add_argument("--if-empty", action="store_true")
     args = parser.parse_args()
     store = Store(database_url())
     store.initialize()
-    load_history(store, args.history, if_empty=args.if_empty)
+    load_seed(store, args.data, if_empty=args.if_empty)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ from src.rules import POLICY_VERSION, DatabaseFindings, decide
 ROOT = Path(__file__).resolve().parent.parent
 # Serialize the read/decide/write sequence in the starter. The index independently enforces uniqueness.
 LOCK_KEY = 63012026
+POLICY_RULE_COUNTS = {1: 12, 2: 14}
 DEFAULT_DATABASE_URL = "postgresql://expense:expense@localhost:5433/expense"
 DUPLICATE_PREDICATE = "vendor_key <> '' AND bill_key <> '' AND bill_date IS NOT NULL AND amount IS NOT NULL"
 
@@ -61,13 +62,16 @@ class Store:
             db.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK_KEY,))
             db.execute((ROOT / "db/schema.sql").read_text(encoding="utf-8"))
             db.execute((ROOT / "db/indexes.sql").read_text(encoding="utf-8"))
-            policy = (ROOT / "data/policy_v1.md").read_text(encoding="utf-8")
-            rows = re.findall(r"^\| (R\d+) \| (.+?) \|", policy, re.M)
-            if len(rows) != 12:
-                raise ValueError("Expected all twelve v1 policy rules.")
-            with db.cursor() as cursor:
-                cursor.executemany("INSERT INTO policy_rule VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
-                                   [(POLICY_VERSION, rule_id, text) for rule_id, text in rows])
+            for migration in sorted((ROOT / "db/migrations").glob("*.sql")):
+                db.execute(migration.read_text(encoding="utf-8"))
+            for version, expected in POLICY_RULE_COUNTS.items():
+                policy = (ROOT / f"data/policy_v{version}.md").read_text(encoding="utf-8")
+                rows = re.findall(r"^\| (R\d+) \| (.+?) \|", policy, re.M)
+                if len(rows) != expected:
+                    raise ValueError(f"Expected {expected} rules in policy v{version}.")
+                with db.cursor() as cursor:
+                    cursor.executemany("INSERT INTO policy_rule VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                                       [(version, rule_id, text) for rule_id, text in rows])
 
     def health(self) -> bool:
         with self.connect() as db:
@@ -86,11 +90,11 @@ class Store:
                 start = end = None
             row = db.execute("""
                 INSERT INTO claim (claim_id, employee_id, grade, trip_purpose, travel_start, travel_end,
-                                   submitted_at, prior_approval_ref)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                                   submitted_at, prior_approval_ref, manager_note)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (claim_id) DO NOTHING RETURNING claim_id
             """, (claim.claim_id, claim.employee_id, claim.grade, claim.trip_purpose, start, end,
-                  claim.submitted_at, claim.prior_approval_ref)).fetchone()
+                  claim.submitted_at, claim.prior_approval_ref, claim.manager_note)).fetchone()
             if row is None:
                 raise ClaimExists(claim.claim_id)
             context = DatabaseFindings()

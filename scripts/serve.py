@@ -5,7 +5,7 @@ from pathlib import Path
 import uvicorn
 
 from scripts import generate
-from scripts.database import load_history
+from scripts.database import load_seed
 from scripts.run import git_sha
 from src.store import Store, database_url
 
@@ -16,7 +16,7 @@ def main():
     generate.main()
     store = Store(database_url())
     store.initialize()
-    load_history(store, Path(".data/history.csv"), if_empty=True)
+    load_seed(store, Path(".data"), if_empty=True)
     uvicorn.run("src.api:app", host="0.0.0.0" if os.getenv("PGHOST") == "database" else "127.0.0.1",
                 port=8000)
 
