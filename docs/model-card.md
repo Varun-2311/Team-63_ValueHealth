@@ -24,6 +24,6 @@ Complete this section when comparing a candidate with the baseline. Use the same
 | Abstention rate on ambiguous examples | Pending | Pending |
 | Median and p95 inference latency on the same machine | Pending | Pending |
 
-Count abstentions on known categories as missed predictions for recall. Coverage is the fraction of known-class examples answered. Report answered accuracy as undefined if coverage is zero. Report ambiguity separately so a model cannot improve its apparent accuracy by skipping difficult receipts.
+Count abstentions on known categories as missed predictions for recall, and exclude abstentions from predicted class counts for known-class precision and Macro F1. Coverage is the fraction of known-class examples answered. Report answered accuracy as undefined if coverage is zero. Report ambiguity (`category: null`) separately via abstention rate so a model cannot improve its apparent accuracy by skipping difficult receipts or inflate false positives without visibility.
 
 Attach a confusion matrix with an abstention column, per-class support, precision and recall. Include examples of a wrong category, a useful abstention and a missed recognizable expense when observed. Explain whether the candidate should replace the baseline and which failures still require review.

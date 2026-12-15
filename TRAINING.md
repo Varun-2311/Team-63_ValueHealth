@@ -10,7 +10,7 @@ Use Python 3.11 in a fresh virtual environment at the repository root.
     python -m unittest tests.test_models -v
     python -c "from src.classifier import classify; print(classify('driver toll'))"
 
-The last command should print `cab`. The existing [classifier](src/classifier.py) builds word counts at import from 20 hand-written synthetic phrases, four per class. It uses unique recognized tokens, Laplace smoothing and equal priors. It abstains when fewer than two words match or the best score is less than 2.5 times the runner-up in probability space. There is no separate training command yet.
+The last command should print `cab`. The existing [classifier](src/classifier.py) builds word counts at import from 20 hand-written synthetic phrases, four per class. It uses unique recognized ASCII `[a-z]+` tokens (accented letters and repeated occurrences are ignored/deduplicated), Laplace smoothing and equal priors. It abstains when fewer than two unique in-vocabulary words match or the best score is less than 2.5 times the runner-up in probability space. There is no separate training command yet.
 
 ## Build a classifier dataset
 
@@ -20,9 +20,9 @@ The last command should print `cab`. The existing [classifier](src/classifier.py
        {"id":"example-01","group":"ride-layout-a","description":"Copper Loop pickup toll plaza","category":"cab"}
        {"id":"example-02","group":"ambiguous-layout-b","description":"Counter 12 service charge","category":null}
 
-3. Pass only `description` to the model. Reproduce the text assembled by [extract_bill](src/extract.py) from vendor and labelled item, description, particulars and route lines. Exclude explicit category labels, IDs, decision labels, rule references and scenario names. Reserve null labels for ambiguity evaluation. Use `other` for a known unsupported expense.
-4. Split by template and vendor family before fitting. Keep near-duplicates together, record the generator seed and split IDs, and verify that normalized descriptions do not cross splits. Fit preprocessing only on training rows. Choose thresholds on validation rows.
-5. Keep the sealed claim set outside model selection. The history table supports SQL benchmarks and lacks receipt descriptions. The current development claims supply explicit categories, so the reported decision accuracy cannot measure the fallback classifier. If the harder-data branch lands, check the new generator and split before using any development rows.
+3. Pass only `description` to the model. Reproduce the text assembled by [extract_bill](src/extract.py) from vendor and labelled item, description, particulars and route lines. Note that `extract_bill` skips `classify()` whenever an explicit `category`, `expense type`, or `service` header is present (even if its value is unrecognized). Exclude explicit category labels, IDs, decision labels, rule references and scenario names. Reserve null labels for ambiguity evaluation. Use `other` for a known unsupported expense.
+4. Split by template and vendor family before fitting (`group` should encode both or be supplemented by explicit `template`/`vendor_family` metadata). Keep near-duplicates together, record the generator seed and split IDs, and verify that normalized descriptions do not cross splits. Fit preprocessing only on training rows. Choose thresholds on validation rows.
+5. Keep the sealed claim sets (`data/sealed/`) outside model selection. The history table supports SQL benchmarks and lacks receipt descriptions. The v1 development claims supply explicit categories, so their decision accuracy cannot measure the fallback classifier. The `hard-dev` split (`scripts/generate_hard.py`) shares `VENDORS` and `FOOD` vocabularies with `hard-test`, so do not treat `hard-dev` as leakage-free classifier training/validation data.
 
 ## Integrate the candidate
 
