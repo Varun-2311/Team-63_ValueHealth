@@ -114,7 +114,9 @@ Cab pickup times, hotel nights and train classes were also not found on any of t
 
 **Seen layouts (3 errors).** Two totals written in words that disagree with the digits were approved (R5 missed) and one indirectly named drink was approved (R7 missed). These are the regex limits found on hard-dev, which the LLM reader fixes there (100% on hard-dev).
 
-**What we would do next.** Let the LLM fill *any* core field regex leaves empty (bill number, date, total, GSTIN, pickup time, nights, train class), each with its own verbatim quote that must visibly contain the value, under the same rule as today: the model reads, code decides. Reading unfamiliar formats is what the model is for, and this needs no layout-specific regex. We prototyped it, but could not measure it before the deadline once the quota ran out. Because hard-test has now been seen, a fair measurement needs a new receipt layout generated and sealed before the change; we did not ship an unmeasured change after the final run.
+**What we did after the final run.** We fixed the regex reader's vocabulary, and measured it on a new layout sealed before the change: layout-test went from 26.5% to 91.2%. Hard-test rose from 58.8% to 85.3%, but that number is not held-out. Full table and caveats in the README; outputs in `results/layout/`.
+
+**What we would do next.** Let the LLM fill *any* core field regex leaves empty (bill number, date, total, GSTIN, pickup time, nights, train class), each with its own verbatim quote that must visibly contain the value, under the same rule as today: the model reads, code decides. Reading unfamiliar formats is what the model is for, and this needs no layout-specific regex. We prototyped it, but could not measure it before the deadline once the quota ran out. Because hard-test has now been seen, a fair measurement needs a new receipt layout generated and sealed before the change; that LLM change remains unshipped.
 
 ## Policy v2
 

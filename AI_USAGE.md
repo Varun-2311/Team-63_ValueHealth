@@ -36,7 +36,13 @@
 - **Fix.** Only labelled `Item:` lines, `name | amount` rows and `name .... amount` rows count. That test is `tests/test_llm_extraction.py`.
 - **Then the fix went too far.** The narrowed check compared the model's quote only with the text after the `Item:` label. Gemini quotes whole rows (`Item: Lager pint  111.53`), so real hidden drinks were dropped and hard-dev stayed at 94.1% with the LLM on. We found it by printing the model's raw answers for the missed claims. The check now uses whole item lines (`4a41aab`), with a test for a full-row quote.
 
-### 4. Other mistakes caught before they reached `main`
+### 4. The agent-built reader only knew the labels it had seen
+- **What happened.** The regex reader matched only the field labels in the dev layouts (`Bill No:`, `Date:`, `Total:`).
+- **Effect.** All dev splits scored 93–100%, but on the two receipt layouts held back for hard-test the checker scored 9/34: bill number, total and GSTIN went unread, so claims came back as missing fields (R1).
+- **How we caught it.** Only the sealed final run could show it, because those layouts never appeared in dev. This is why the test labels were sealed before any agent touched the reader.
+- **Fix.** We did not tune on hard-test. We sealed a new sixth layout first (`b7c1059`), then gave the reader a general receipt vocabulary (`eaa44de`): 26.5% → 91.2% on that new layout, with dev results unchanged.
+
+### 5. Other mistakes caught before they reached `main`
 - **The model's guessed category caused rejections.** For a bill of misc charges, Gemini answered category `other`, and the engine rejected the claim under R12. Policy R12 rejects a *printed* ineligible category but sends an *unidentified* one to review. We caught it from the three remaining hard-dev errors. The model may now fill only a reimbursable category (`4a41aab`), with a test.
 - **A train fare changed after its line items were computed.** In the v2 generator, the fare for the "grade missing on form" scenario was raised after its line item had been set, so subtotal and items would disagree. That would have produced a false R5. We caught it reading the generator before sealing the v2 split.
 - **A GSTIN "typo" that was still valid.** One generated malformed-GSTIN variant replaced a letter with another letter, which left the GSTIN valid. We caught it in review and changed it to put `O` in the digit block.

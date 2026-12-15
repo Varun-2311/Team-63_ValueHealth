@@ -46,7 +46,20 @@ Run once at commit `a74a449`, after all development work. Predictions and metric
 | Checker, regex only | **100%** | **58.8%** | **100%** |
 | Checker, regex + LLM | **100%** | not completed | not completed |
 
-**Hard-test is the headline finding.** On the receipt layouts seen in dev the checker scores 31/34; on the two layouts held back for test it scores 9/34. The decision logic holds (100% on test and v2-test), but the regex reader does not generalise to new receipt formats: unseen layouts label fields differently (`Invoice No`, `Bill Date`, `Total Payable`), so the bill number, total and GSTIN are not found and 25 of the 28 errors are R1 (missing fields). The fix, letting the LLM fill any field regex misses with a verified quote, is described in [docs/evaluation.md](docs/evaluation.md) but was not measured or shipped: the Gemini free tier allows 500 requests a day, and that limit ran out part-way through the hard-test LLM run. Its partial output was discarded.
+**Hard-test is the headline finding.** On the receipt layouts seen in dev the checker scores 31/34; on the two layouts held back for test it scores 9/34. The decision logic holds (100% on test and v2-test), but the regex reader does not generalise to new receipt formats: unseen layouts label fields differently (`Invoice No`, `Bill Date`, `Total Payable`), so the bill number, total and GSTIN are not found and 25 of the 28 errors are R1 (missing fields). The LLM runs on hard-test and v2-test stopped when the Gemini free tier's 500 requests a day ran out; their partial output was discarded. The reader was then fixed without a model, as below.
+
+### After the final run: fixing the reader, measured on a new sealed layout
+
+Hard-test had now been seen, so it could not measure a fix fairly. We first added a sixth receipt layout whose labels no dev or hard-test layout uses (`Outlet`, `Order No.`, `Dated`, `GST Regn No`, `Bill Amount - INR`), generated one claim per hard scenario on it, and sealed those labels (`b7c1059`, tag `test-sealed-layout`) before changing the extractor. The fix (`eaa44de`) gives each field a general receipt vocabulary and more tolerant separators, and needs no model. Outputs: [results/layout/](results/layout/).
+
+| Split | Before the fix | After the fix |
+| --- | ---: | ---: |
+| **layout-test (34, sealed before the fix)** | 26.5% | **91.2%** |
+| hard-test (68), *not held-out after the final run* | 58.8% | 85.3% |
+| test (32) / v2-test (28) | 100% / 100% | 100% / 100% |
+| dev / hard-dev / v2-dev | 100% / 93.1% / 100% | unchanged |
+
+The three layout-test errors left are the regex limits the LLM reader fixes on hard-dev: a total in words, an indirectly named drink and an unprinted category. Caveat: the same agent chose the new layout's wording and the vocabulary, so layout-test is a weaker held-out check than one written by someone else.
 
 ### Development splits
 

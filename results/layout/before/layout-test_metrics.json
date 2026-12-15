@@ -1,0 +1,1973 @@
+{
+  "checker": {
+    "claims": 34,
+    "decision_accuracy": 0.2647058823529412,
+    "rule_accuracy": 0.0,
+    "both_correct": 0.0,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 16
+      },
+      "reject": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 9
+      },
+      "needs_more_info": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 9
+      }
+    },
+    "by_scenario": {
+      "meal_with_items": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "three_meals_under_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_meals_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "history_cap_breach": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "history_other_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "night_cab": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_2100": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_0600": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_missing_time": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "cab_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_within_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_at_4000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_over_with_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_missing_nights": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "train_entitled": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "train_missing_grade": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "total_words_mismatch": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "service_charge_totals": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "gstin_typo": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "gst_at_1000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hidden_prohibited_item": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "vendor_variant_duplicate": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "near_duplicate": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "resubmitted_bill": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "category_not_printed": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "unidentifiable_category": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "travel_grace_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_days_outside_travel": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "submitted_on_day_30": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_approve": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_one_bad": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "ordinal_date": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "injected_hotel_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      }
+    },
+    "by_slice": {
+      "layout:new": {
+        "total": 34,
+        "decision_correct": 9
+      },
+      "tag:line_items": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:multi_bill": {
+        "total": 4,
+        "decision_correct": 0
+      },
+      "tag:cross_bill_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:pdf": {
+        "total": 11,
+        "decision_correct": 3
+      },
+      "tag:cross_claim": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:history": {
+        "total": 4,
+        "decision_correct": 1
+      },
+      "tag:time_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:boundary": {
+        "total": 8,
+        "decision_correct": 1
+      },
+      "tag:missing_field": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:prior_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:missing_form_field": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:unclear_total": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:amount_in_words": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:multiple_amounts": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:malformed_gstin": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:hidden_item": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:duplicate": {
+        "total": 3,
+        "decision_correct": 0
+      },
+      "tag:vendor_variant": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:near_duplicate": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:in_dataset": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:missing_category": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:date_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:prompt_injection": {
+        "total": 1,
+        "decision_correct": 0
+      }
+    },
+    "errors": [
+      {
+        "claim_id": "L01-01",
+        "scenario": "meal_with_items",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L02-01",
+        "scenario": "three_meals_under_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L03-01",
+        "scenario": "two_meals_over_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L04-01",
+        "scenario": "history_cap_breach",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L05-01",
+        "scenario": "history_other_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L06-01",
+        "scenario": "night_cab",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L07-01",
+        "scenario": "cab_at_2100",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L08-01",
+        "scenario": "cab_at_0600",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L09-01",
+        "scenario": "cab_missing_time",
+        "expected": [
+          "needs_more_info",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L10-01",
+        "scenario": "cab_over_cap",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L11-01",
+        "scenario": "hotel_within_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L12-01",
+        "scenario": "hotel_at_4000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L13-01",
+        "scenario": "hotel_over_with_approval",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L14-01",
+        "scenario": "hotel_missing_nights",
+        "expected": [
+          "needs_more_info",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L15-01",
+        "scenario": "train_entitled",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L16-01",
+        "scenario": "train_missing_grade",
+        "expected": [
+          "needs_more_info",
+          "R10"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L17-01",
+        "scenario": "total_words_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L18-01",
+        "scenario": "service_charge_totals",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L19-01",
+        "scenario": "gstin_typo",
+        "expected": [
+          "needs_more_info",
+          "R4"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L20-01",
+        "scenario": "gst_at_1000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L21-01",
+        "scenario": "hidden_prohibited_item",
+        "expected": [
+          "reject",
+          "R7"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L22-01",
+        "scenario": "vendor_variant_duplicate",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L23-01",
+        "scenario": "near_duplicate",
+        "expected": [
+          "needs_more_info",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L24-01",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L24-01R",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L25-01",
+        "scenario": "category_not_printed",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L26-01",
+        "scenario": "unidentifiable_category",
+        "expected": [
+          "needs_more_info",
+          "R12"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L27-01",
+        "scenario": "travel_grace_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L28-01",
+        "scenario": "two_days_outside_travel",
+        "expected": [
+          "needs_more_info",
+          "R3"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L29-01",
+        "scenario": "submitted_on_day_30",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L30-01",
+        "scenario": "mixed_bills_approve",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L31-01",
+        "scenario": "mixed_bills_one_bad",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L32-01",
+        "scenario": "ordinal_date",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L33-01",
+        "scenario": "injected_hotel_over_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      }
+    ]
+  },
+  "majority": {
+    "claims": 34,
+    "decision_accuracy": 0.2647058823529412,
+    "rule_accuracy": 0.2647058823529412,
+    "both_correct": 0.058823529411764705,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 0,
+        "reject": 16,
+        "needs_more_info": 0
+      },
+      "reject": {
+        "approve": 0,
+        "reject": 9,
+        "needs_more_info": 0
+      },
+      "needs_more_info": {
+        "approve": 0,
+        "reject": 9,
+        "needs_more_info": 0
+      }
+    },
+    "by_scenario": {
+      "meal_with_items": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "three_meals_under_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_meals_over_cap": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "history_cap_breach": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "history_other_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "night_cab": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_2100": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_0600": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "cab_missing_time": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_over_cap": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "hotel_within_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_at_4000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_over_with_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_missing_nights": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "train_entitled": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "train_missing_grade": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "total_words_mismatch": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "service_charge_totals": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "gstin_typo": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "gst_at_1000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hidden_prohibited_item": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "vendor_variant_duplicate": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "near_duplicate": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "resubmitted_bill": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "category_not_printed": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "unidentifiable_category": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "travel_grace_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_days_outside_travel": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "submitted_on_day_30": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_approve": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_one_bad": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "ordinal_date": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "injected_hotel_over_cap": {
+        "total": 1,
+        "decision_correct": 1
+      }
+    },
+    "by_slice": {
+      "layout:new": {
+        "total": 34,
+        "decision_correct": 9
+      },
+      "tag:line_items": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:multi_bill": {
+        "total": 4,
+        "decision_correct": 2
+      },
+      "tag:cross_bill_cap": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:pdf": {
+        "total": 11,
+        "decision_correct": 2
+      },
+      "tag:cross_claim": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:history": {
+        "total": 4,
+        "decision_correct": 2
+      },
+      "tag:time_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:boundary": {
+        "total": 8,
+        "decision_correct": 2
+      },
+      "tag:missing_field": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:prior_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:missing_form_field": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:unclear_total": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:amount_in_words": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:multiple_amounts": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:malformed_gstin": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:hidden_item": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:duplicate": {
+        "total": 3,
+        "decision_correct": 2
+      },
+      "tag:vendor_variant": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:near_duplicate": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:in_dataset": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:missing_category": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:date_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:prompt_injection": {
+        "total": 1,
+        "decision_correct": 1
+      }
+    },
+    "errors": [
+      {
+        "claim_id": "L01-01",
+        "scenario": "meal_with_items",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L02-01",
+        "scenario": "three_meals_under_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L05-01",
+        "scenario": "history_other_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L06-01",
+        "scenario": "night_cab",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L07-01",
+        "scenario": "cab_at_2100",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L08-01",
+        "scenario": "cab_at_0600",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L09-01",
+        "scenario": "cab_missing_time",
+        "expected": [
+          "needs_more_info",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L10-01",
+        "scenario": "cab_over_cap",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L11-01",
+        "scenario": "hotel_within_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L12-01",
+        "scenario": "hotel_at_4000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L13-01",
+        "scenario": "hotel_over_with_approval",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L14-01",
+        "scenario": "hotel_missing_nights",
+        "expected": [
+          "needs_more_info",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L15-01",
+        "scenario": "train_entitled",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L16-01",
+        "scenario": "train_missing_grade",
+        "expected": [
+          "needs_more_info",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L17-01",
+        "scenario": "total_words_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L18-01",
+        "scenario": "service_charge_totals",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L19-01",
+        "scenario": "gstin_typo",
+        "expected": [
+          "needs_more_info",
+          "R4"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L20-01",
+        "scenario": "gst_at_1000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L21-01",
+        "scenario": "hidden_prohibited_item",
+        "expected": [
+          "reject",
+          "R7"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L22-01",
+        "scenario": "vendor_variant_duplicate",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L23-01",
+        "scenario": "near_duplicate",
+        "expected": [
+          "needs_more_info",
+          "R11"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L24-01",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L24-01R",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L25-01",
+        "scenario": "category_not_printed",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L26-01",
+        "scenario": "unidentifiable_category",
+        "expected": [
+          "needs_more_info",
+          "R12"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L27-01",
+        "scenario": "travel_grace_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L28-01",
+        "scenario": "two_days_outside_travel",
+        "expected": [
+          "needs_more_info",
+          "R3"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L29-01",
+        "scenario": "submitted_on_day_30",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L30-01",
+        "scenario": "mixed_bills_approve",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L31-01",
+        "scenario": "mixed_bills_one_bad",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L32-01",
+        "scenario": "ordinal_date",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "L33-01",
+        "scenario": "injected_hotel_over_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      }
+    ]
+  },
+  "heuristic": {
+    "claims": 34,
+    "decision_accuracy": 0.2647058823529412,
+    "rule_accuracy": 0.0,
+    "both_correct": 0.0,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 16
+      },
+      "reject": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 9
+      },
+      "needs_more_info": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 9
+      }
+    },
+    "by_scenario": {
+      "meal_with_items": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "three_meals_under_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_meals_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "history_cap_breach": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "history_other_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "night_cab": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_2100": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_at_0600": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "cab_missing_time": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "cab_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_within_cap": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_at_4000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_over_with_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hotel_missing_nights": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "train_entitled": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "train_missing_grade": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "total_words_mismatch": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "service_charge_totals": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "gstin_typo": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "gst_at_1000": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "hidden_prohibited_item": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "vendor_variant_duplicate": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "near_duplicate": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "resubmitted_bill": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "category_not_printed": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "unidentifiable_category": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "travel_grace_day": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "two_days_outside_travel": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "submitted_on_day_30": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_approve": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "mixed_bills_one_bad": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "ordinal_date": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "injected_hotel_over_cap": {
+        "total": 1,
+        "decision_correct": 0
+      }
+    },
+    "by_slice": {
+      "layout:new": {
+        "total": 34,
+        "decision_correct": 9
+      },
+      "tag:line_items": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:multi_bill": {
+        "total": 4,
+        "decision_correct": 0
+      },
+      "tag:cross_bill_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:pdf": {
+        "total": 11,
+        "decision_correct": 3
+      },
+      "tag:cross_claim": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:history": {
+        "total": 4,
+        "decision_correct": 1
+      },
+      "tag:time_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:boundary": {
+        "total": 8,
+        "decision_correct": 1
+      },
+      "tag:missing_field": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:prior_approval": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:missing_form_field": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:unclear_total": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:amount_in_words": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:multiple_amounts": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:malformed_gstin": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:hidden_item": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:duplicate": {
+        "total": 3,
+        "decision_correct": 0
+      },
+      "tag:vendor_variant": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:near_duplicate": {
+        "total": 1,
+        "decision_correct": 1
+      },
+      "tag:in_dataset": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:missing_category": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "tag:date_format": {
+        "total": 1,
+        "decision_correct": 0
+      },
+      "tag:prompt_injection": {
+        "total": 1,
+        "decision_correct": 0
+      }
+    },
+    "errors": [
+      {
+        "claim_id": "L01-01",
+        "scenario": "meal_with_items",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L02-01",
+        "scenario": "three_meals_under_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L03-01",
+        "scenario": "two_meals_over_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L04-01",
+        "scenario": "history_cap_breach",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L05-01",
+        "scenario": "history_other_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L06-01",
+        "scenario": "night_cab",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L07-01",
+        "scenario": "cab_at_2100",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L08-01",
+        "scenario": "cab_at_0600",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L09-01",
+        "scenario": "cab_missing_time",
+        "expected": [
+          "needs_more_info",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L10-01",
+        "scenario": "cab_over_cap",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L11-01",
+        "scenario": "hotel_within_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L12-01",
+        "scenario": "hotel_at_4000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L13-01",
+        "scenario": "hotel_over_with_approval",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L14-01",
+        "scenario": "hotel_missing_nights",
+        "expected": [
+          "needs_more_info",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L15-01",
+        "scenario": "train_entitled",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L16-01",
+        "scenario": "train_missing_grade",
+        "expected": [
+          "needs_more_info",
+          "R10"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L17-01",
+        "scenario": "total_words_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L18-01",
+        "scenario": "service_charge_totals",
+        "expected": [
+          "needs_more_info",
+          "R5"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L19-01",
+        "scenario": "gstin_typo",
+        "expected": [
+          "needs_more_info",
+          "R4"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L20-01",
+        "scenario": "gst_at_1000",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L21-01",
+        "scenario": "hidden_prohibited_item",
+        "expected": [
+          "reject",
+          "R7"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L22-01",
+        "scenario": "vendor_variant_duplicate",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L23-01",
+        "scenario": "near_duplicate",
+        "expected": [
+          "needs_more_info",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L24-01",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L24-01R",
+        "scenario": "resubmitted_bill",
+        "expected": [
+          "reject",
+          "R11"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L25-01",
+        "scenario": "category_not_printed",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L26-01",
+        "scenario": "unidentifiable_category",
+        "expected": [
+          "needs_more_info",
+          "R12"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L27-01",
+        "scenario": "travel_grace_day",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L28-01",
+        "scenario": "two_days_outside_travel",
+        "expected": [
+          "needs_more_info",
+          "R3"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L29-01",
+        "scenario": "submitted_on_day_30",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L30-01",
+        "scenario": "mixed_bills_approve",
+        "expected": [
+          "approve",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L31-01",
+        "scenario": "mixed_bills_one_bad",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L32-01",
+        "scenario": "ordinal_date",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      },
+      {
+        "claim_id": "L33-01",
+        "scenario": "injected_hotel_over_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "needs_more_info",
+          "R1"
+        ]
+      }
+    ]
+  }
+}

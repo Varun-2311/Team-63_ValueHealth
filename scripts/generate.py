@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from data.scenarios import SCENARIOS, Scenario
-from scripts.generate_hard import hard_dataset, make_hard_split
+from scripts.generate_hard import hard_dataset, layout_dataset, make_hard_split
 from scripts.generate_v2 import REGISTER_FIELDS, make_v2_split, register_rows, v2_dataset
 from scripts.split import SEED, make_split
 
@@ -125,6 +125,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path(".data"))
     parser.add_argument("--seal", action="store_true", help="Maintainer only: write the checked-in sealed labels.")
     parser.add_argument("--seal-v2", action="store_true", help="Maintainer only: write the sealed v2 labels.")
+    parser.add_argument("--seal-layout", action="store_true",
+                        help="Maintainer only: write the sealed new-layout labels.")
     parser.add_argument("--seal-hard", action="store_true",
                         help="Maintainer only: write the checked-in sealed hard-set labels.")
     args = parser.parse_args()
@@ -139,6 +141,8 @@ def main() -> None:
     planted += hard_planted
     for name in ("dev", "test"):
         claims[f"hard-{name}"] = hard_claims[name]
+    claims["layout-test"], layout_labels, layout_planted = layout_dataset()
+    planted += layout_planted
     v2_split = json.loads(Path("data/split_v2.json").read_text(encoding="utf-8"))
     if v2_split != make_v2_split(v2_split["seed"]):
         parser.error("data/split_v2.json does not match its recorded seed.")
@@ -148,7 +152,7 @@ def main() -> None:
     # Register v1 and hard claimants at their form grade (a seeded grade when the form omits it).
     grade_rng = random.Random(f"{args.seed}:form-grades")
     claim_grades = {claim["employee_id"]: claim["grade"] or grade_rng.choice(("G1", "G2", "G3", "G4", "G5"))
-                    for name in ("dev", "test", "hard-dev", "hard-test") for claim in claims[name]}
+                    for name in ("dev", "test", "hard-dev", "hard-test", "layout-test") for claim in claims[name]}
     claim_grades.update(v2_register)
     if args.history_rows < len(planted):
         parser.error("History size must accommodate the planted cases.")
@@ -175,6 +179,10 @@ def main() -> None:
         Path("data/sealed").mkdir(exist_ok=True)
         Path("data/sealed/v2_test_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, v2_labels["test"]),
                                                           encoding="utf-8")
+    if args.seal_layout:
+        Path("data/sealed").mkdir(exist_ok=True)
+        Path("data/sealed/layout_test_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, layout_labels),
+                                                              encoding="utf-8")
     if args.seal_hard:
         sealed = Path("data/sealed")
         sealed.mkdir(exist_ok=True)
