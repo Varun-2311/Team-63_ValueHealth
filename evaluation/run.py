@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.database import isolated_store, load_seed
 from src.extract import EXTRACTOR_VERSION, extract_bill
+from src.llm import configured_extractor
 from src.models import ClaimInput
 from src.store import database_url
 
@@ -88,7 +89,7 @@ def label_policy(split: str) -> int:
     return 2 if split.startswith("v2-") else 1
 
 
-def predict(data: Path, split: str, policy_version: int | None = None) -> dict:
+def predict(data: Path, split: str, policy_version: int | None = None, provider=None) -> dict:
     claims = [ClaimInput.model_validate_json(line) for line in (data / f"{split}.jsonl")
               .read_text(encoding="utf-8").splitlines() if line]
     claims.sort(key=lambda item: (item.submitted_at, item.claim_id))
@@ -97,8 +98,8 @@ def predict(data: Path, split: str, policy_version: int | None = None) -> dict:
         store.initialize()
         load_seed(store, data)
         for claim in claims:
-            bills = [extract_bill(source) for source in claim.bills]
-            result = store.record(claim, bills, EXTRACTOR_VERSION)
+            bills = [extract_bill(source, provider) for source in claim.bills]
+            result = store.record(claim, bills, provider.model_version if provider else EXTRACTOR_VERSION)
             predictions["checker"][claim.claim_id] = (result.decision, result.rule_id)
             predictions["majority"][claim.claim_id] = ("reject", "R6")
             predictions["heuristic"][claim.claim_id] = baseline(bills)
@@ -111,15 +112,23 @@ def main():
     parser.add_argument("--data", type=Path, default=Path(".data"))
     parser.add_argument("--policy", type=int, choices=(1, 2),
                         help="Override the policy version (default: the version the split was labelled under).")
+    parser.add_argument("--llm", action="store_true",
+                        help="Add the configured LLM to extraction (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL).")
     parser.add_argument("--predictions", type=Path, help="Score a saved CSV without database or model calls.")
     parser.add_argument("--output", type=Path, default=Path(".data/results"))
     args = parser.parse_args()
     if args.predictions:
         predictions = {"checker": read_predictions(args.predictions)}
     else:
-        predictions = predict(args.data, args.split, args.policy)
+        provider = None
+        if args.llm:
+            provider = configured_extractor()
+            if provider is None:
+                parser.error("--llm needs LLM_BASE_URL, LLM_API_KEY and LLM_MODEL.")
+        predictions = predict(args.data, args.split, args.policy, provider)
         for name, rows in predictions.items():
-            write_predictions(args.output / f"{args.split}_{name}.csv", rows)
+            suffix = "_llm" if args.llm and name == "checker" else ""
+            write_predictions(args.output / f"{args.split}_{name}{suffix}.csv", rows)
 
     # Inference above never reads outcomes. Labels enter only in the scoring phase.
     label_file = SEALED_LABELS.get(args.split, args.data / f"{args.split}_labels.csv")
@@ -127,7 +136,7 @@ def main():
         labels = {row["claim_id"]: row for row in csv.DictReader(stream)}
     metrics = {name: evaluate(labels, rows) for name, rows in predictions.items()}
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / f"{args.split}_metrics.json").write_text(
+    (args.output / f"{args.split}{'_llm' if args.llm else ''}_metrics.json").write_text(
         json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     for name, summary in metrics.items():
         print(f"{name:10} decision accuracy {summary['decision_accuracy']:.1%}, "
