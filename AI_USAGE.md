@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Varun | Claude Code (VS Code extension) | Reviewing branches before merge, the hard and policy v2 data generators, the v2 rules and migration, LLM extraction and the LLM-only baseline, and these docs |
 | Kanishk | ChatGPT Codex | The initial pipeline (extraction, rules engine, PostgreSQL store, API, evaluation), retrieval and the classifier training guide |
-| Rohit | AI coding agent | The QA test suite, the dashboard and the classifier training pipeline |
+| Rohit | Google Antigravity | The QA test suite, the dashboard and the classifier training pipeline |
 
 ## How we worked with the agents
 
@@ -34,8 +34,10 @@
 - **Effect.** A model could name the vendor's name as "alcohol" and get a clean meal rejected under R7.
 - **How we caught it.** A test written from the intended rule ("a model that points at a non-item line is ignored") failed on the first run.
 - **Fix.** Only labelled `Item:` lines, `name | amount` rows and `name .... amount` rows count. That test is `tests/test_llm_extraction.py`.
+- **Then the fix went too far.** The narrowed check compared the model's quote only with the text after the `Item:` label. Gemini quotes whole rows (`Item: Lager pint  111.53`), so real hidden drinks were dropped and hard-dev stayed at 94.1% with the LLM on. We found it by printing the model's raw answers for the missed claims. The check now uses whole item lines (`4a41aab`), with a test for a full-row quote.
 
 ### 4. Other mistakes caught before they reached `main`
+- **The model's guessed category caused rejections.** For a bill of misc charges, Gemini answered category `other`, and the engine rejected the claim under R12. Policy R12 rejects a *printed* ineligible category but sends an *unidentified* one to review. We caught it from the three remaining hard-dev errors. The model may now fill only a reimbursable category (`4a41aab`), with a test.
 - **A train fare changed after its line items were computed.** In the v2 generator, the fare for the "grade missing on form" scenario was raised after its line item had been set, so subtotal and items would disagree. That would have produced a false R5. We caught it reading the generator before sealing the v2 split.
 - **A GSTIN "typo" that was still valid.** One generated malformed-GSTIN variant replaced a letter with another letter, which left the GSTIN valid. We caught it in review and changed it to put `O` in the digit block.
 - **A blanket search-and-replace corrupted a constant.** Replacing `POLICY_VERSION` also rewrote `LATEST_POLICY_VERSION` into an invalid name. We caught it with a grep straight after the edit.
