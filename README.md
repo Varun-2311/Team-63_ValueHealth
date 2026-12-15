@@ -1,8 +1,8 @@
 # Expense Claim Checker
 
-For classifier development, see the [training handoff](TRAINING.md) and [model card](docs/model-card.md).
+Team 63, Track A (LLM / RAG). The checker reviews synthetic meal, cab, hotel and train claims against a numbered reimbursement policy and returns a decision (approve, reject or needs more info), the rule it rests on and a plain-language reason.
 
-Track A prototype for reviewing synthetic meals, cabs, hotels and train claims. The checker extracts facts from bill text or text-based PDFs, evaluates a numbered reimbursement policy, and returns a decision, citation and reason. PostgreSQL enforces duplicate identity and computes cross-claim meal totals. The claim, decision and audit record are saved together.
+**The model reads bills; code decides.** Regex reads the printed facts. An optional LLM fills only what regex cannot read: an amount written in words, an indirectly named prohibited item, or a category that is not printed. It must quote the bill word for word as evidence. Deterministic rules and PostgreSQL make every decision: cross-claim meal totals, duplicate bills and the employee register all live in SQL. PostgreSQL full-text search retrieves the policy clauses behind each decision.
 
 ## Start locally
 
@@ -10,42 +10,107 @@ With Python 3.11, Docker and Docker Compose available, run from the repository r
 
     python -m scripts.run
 
-Open the interactive dashboard at [localhost:8000/](http://127.0.0.1:8000/) or the API reference at [localhost:8000/docs](http://127.0.0.1:8000/docs). The stack seeds 50,000 synthetic history rows and the employee register on first startup. No model credentials are needed for the default local extractor.
+Open the dashboard at [localhost:8000/](http://127.0.0.1:8000/) or the API reference at [localhost:8000/docs](http://127.0.0.1:8000/docs). On first startup the stack seeds 50,000 synthetic history rows and the employee register. No model credentials are needed: without them the checker uses the regex reader only.
 
-## Expense Claim Dashboard
-
-The FastAPI server serves the Team 63 Expense Claim Checker dashboard directly at `/` (using static HTML, CSS, and JavaScript under `src/static/`):
-
-- **Backend status sidebar:** Shows live `/health` and `/version` state (`policy_version`, `model_version`, `commit_sha`).
-- **Submit & Analyse:** Supports all `POST /claims` fields (`claim_id`, `employee_id`, `grade`, `trip_purpose`, `travel_start`/`travel_end`, `submitted_at`, `prior_approval_ref`, `manager_note`, and 1–10 bills via receipt text or PDF upload), sample claim presets, client-side validation, and JSON export.
-- **Claim Lookup:** Queries existing claims via `GET /claims/{claim_id}`, `/audit`, and `/explanation` and displays extracted fields, employee register validation, rule findings, and retrieved policy citations.
-
-Try a sample claim with [examples/meal-claim.json](examples/meal-claim.json):
+Try the sample claim in [examples/meal-claim.json](examples/meal-claim.json):
 
     curl.exe -X POST http://127.0.0.1:8000/claims -H "Content-Type: application/json" --data-binary "@examples/meal-claim.json"
 
-Use 'curl' in place of 'curl.exe' on Linux or macOS. The sample uses a fixed ID. Change it to submit an independent example, and change the bill number to avoid a duplicate bill.
+Use `curl` in place of `curl.exe` on Linux or macOS. The sample uses a fixed claim ID; change it, and the bill number, to submit another claim.
+
+### Optional LLM reader
+
+Copy `.env.example` to `.env` (git-ignored) and set the three `LLM_` variables to any OpenAI-compatible endpoint. Our results use Gemini's free tier:
+
+    LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+    LLM_API_KEY=<your key>
+    LLM_MODEL=gemini-3.5-flash-lite
+    LLM_MIN_INTERVAL=2
+
+Then recreate the API service. Responses are cached on disk, so evaluation reruns use no quota. If the model fails or times out, the claim is decided from regex alone and the audit record marks extraction as degraded.
+
+### Dashboard
+
+The API serves a static dashboard at `/` (`src/static/`). It shows live `/health` and `/version` status, submits claims with every `POST /claims` field (bill text or PDF upload, sample presets, client-side validation), and looks up a stored claim with its decision, audit record, register check, findings and retrieved policy clauses.
+
+## Results
+
+Decision accuracy on the development splits. The three test splits are sealed and have not been run; they are evaluated once, at the final run.
+
+| System | dev (96) | hard-dev (102) | v2-dev (42) |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 56.2% | 26.5% | 28.6% |
+| Threshold heuristic | 31.2% | 45.1% | 40.5% |
+| LLM decides alone (B2) | – | 59.8% | 50.0% |
+| Checker, regex only | 100% | 93.1% | 100% |
+| **Checker, regex + LLM** | **100%** | **100%** | **100%** |
+
+- **dev** is the original generated set; **hard-dev** adds messy cases (amounts in words, hidden alcohol, GSTIN typos, near-duplicates, unseen layouts, PDF bills, prompt injection); **v2-dev** tests the kickoff rules under policy v2.
+- **B2** gives `gemini-3.5-flash-lite` the policy text, claim form and bills and asks for the decision. It cannot see history or the register, and even on claims that need no database it gets about a third wrong (65.5% on hard-dev).
+- Two acceptance bugs in the LLM path were found and fixed on hard-dev, so 100% there is optimistic. Hard-test puts half its claims on two receipt layouts never seen in dev.
+- **Retrieval:** PostgreSQL full-text search puts the correct rule in its top three for 93.75% of dev claims, against 81.25% for plain word overlap.
+
+Details, error analysis and how to reproduce every number: [docs/evaluation.md](docs/evaluation.md). The receipt-category classifier is evaluated separately in the [model card](docs/model-card.md).
+
+## Schema and indexes
+
+Tables: `claim`, `bill`, `decision`, `policy_rule`, `audit_log`, `claim_history` and, from policy v2, `employee`. Amounts are exact decimals. The claim, its decision and the audit record are written in one transaction, and each decision references the `(version, rule_id)` it used.
+
+Every index has a query it serves and a captured plan (50,000 history rows, 50,000 live claims, PostgreSQL 16):
+
+| Index | Query it serves | Before | After |
+| --- | --- | ---: | ---: |
+| `ux_bill_identity` (partial, unique) | Duplicate bill check (R11), enforced by `ON CONFLICT` | – | – |
+| `ux_history_identity` (unique) | Bill already settled in history | 4.78 ms | 0.035 ms |
+| `ix_history_employee_date` (covering) | An employee's claims in a date range | 3.77 ms | 0.037 ms |
+| `ix_history_meals` (partial, meals only) | Settled meal total for an employee and day (R6) | 2.92 ms | 0.040 ms |
+| `ix_claim_employee` + `ix_bill_claim_day` (partial) | Live meal total for an employee and day (R6) | 4.64 ms | 0.25 ms |
+
+Lookups that need no new index: the employee register and policy rules are read by primary key, and `policy_rule` has 26 rows, so a sequential scan is the right plan. Rationale and partitioning notes: [docs/data-model.md](docs/data-model.md). Plans: [docs/query_plans/](docs/query_plans/), regenerated with `python -m scripts.explain`.
+
+## Policy versions
+
+[Policy v1](data/policy_v1.md) has 12 numbered rules. [Policy v2](data/policy_v2.md) is the kickoff change, recorded in [docs/kickoff-requirements.md](docs/kickoff-requirements.md):
+
+- **R13**: a weekend bill needs a manager note.
+- **R14**: the employee must be in the register, and the grade on the form must match it.
+- **Grade-based caps**: meal caps of ₹800 / ₹1,000 / ₹1,500 per day and hotel caps of ₹4,000 / ₹5,500 / ₹7,500 per night, for G1–G2 / G3 / G4–G5.
+
+The data-layer change is an additive migration ([002_policy_v2.sql](db/migrations/002_policy_v2.sql)): an `employee` table and a nullable `claim.manager_note`. The service decides under v2 by default; `POLICY_VERSION=1` selects v1. `python -m evaluation.policy_diff` shows which dev decisions change between versions.
+
+## Who built what
+
+| Member | Built |
+| --- | --- |
+| Kanishk Rungta | The initial pipeline: data foundation, bill extraction, PostgreSQL policy engine and store, API, evaluation harness and one-command run. PostgreSQL full-text policy retrieval, grounded explanations and the Naive Bayes receipt classifier. The classifier training guide |
+| Varun Suresh | Branch and PR workflow, and pre-merge review (found and fixed the rupee-sign corruption). The hard dataset and its seal. Policy v2, the register migration and the v2 seal. LLM extraction and the LLM-only baseline. Query-plan evidence, the sealed-access test, `AI_USAGE.md` and these docs |
+| Rohit | The QA test suite and the fixes it found (empty `POLICY_VERSION` crash, 503 on database errors, a field line read as the vendor). The dashboard. The classifier training and evaluation pipeline and its model card |
+
+How we used AI agents, and where they were wrong: [AI_USAGE.md](AI_USAGE.md).
+
+## Known limitations
+
+- Synthetic data only. Receipts are template-generated, in INR, in a few fixed layouts; there is no OCR for scanned images.
+- No authentication on the API, and a global advisory lock serialises decisions, which limits write throughput.
+- The LLM reader adds 2–8 s per bill on the free tier, and its answers are only as good as its quotes: a fact it does not quote is ignored.
+- The improved classifier in the model card is not yet wired into the live extractor.
+- No rules were announced at kickoff, so policy v2 adopts the brief's example and two rules we chose.
+
+Full list: [docs/limitations.md](docs/limitations.md).
 
 ## Verify and evaluate
 
     docker compose exec -e TEST_DATABASE_URL=postgresql:///expense api python -m unittest discover -v
-    docker compose exec api python -m evaluation.run --split dev
+    docker compose exec api python -m evaluation.run --split hard-dev
+    docker compose exec api python -m evaluation.run --split hard-dev --llm
+    docker compose exec api python -m evaluation.llm_baseline --split hard-dev
     docker compose exec api python -m scripts.explain
 
-Evaluation and query-plan capture use disposable database schemas. The held-out split was committed with seed 63 before the extractor and engine. The repository's predictions columns are temporary until the official starter template is available. See the [evaluation guide](docs/evaluation.md) for scoring and final evaluation.
+Evaluation and plan capture use disposable database schemas. Each test split's labels were committed and tagged before any engine change (`test-sealed-v1`, `test-sealed-hard`, `test-sealed-v2`), and a test fails if service code references them.
 
 ## Project reference
 
-- [Architecture](docs/architecture.md) and [numbered reimbursement policy](data/policy_v1.md)
-- [Data model and index rationale](docs/data-model.md) and [synthetic data documentation](DATA.md)
-- [API reference](docs/api.md) and [runbook](docs/runbook.md)
+- [Architecture](docs/architecture.md), [API reference](docs/api.md) and [runbook](docs/runbook.md)
+- [Data model and index rationale](docs/data-model.md) and [synthetic data](DATA.md)
 - [Evaluation](docs/evaluation.md) and [known limitations](docs/limitations.md)
-- [Kickoff requirements](docs/kickoff-requirements.md) and [policy v2](data/policy_v2.md): weekend manager note (R13), employee register check (R14), grade-based meal and hotel caps
-
-The initial branches are stacked in dependency order. The bootstrap branch integrates the data foundation, extraction, PostgreSQL policy engine, API and evaluation, and reproducible setup.
-
-## Receipt classification and retrieval
-
-When the category is missing, the extractor can use a local multinomial Naive Bayes classifier trained on independent synthetic descriptions. It abstains when evidence is weak. Explicit categories and recognized vendor patterns take priority. Generated development receipts already carry categories, so the decision benchmark does not measure classifier generalization.
-
-PostgreSQL ranks the top three policy clauses using English full-text search over extracted facts and database signals. The API returns retrieved_rules and explanation. GET /claims/{claim_id}/explanation optionally calls the configured model with those clauses and the fixed decision. The response must cite the right rule and quote a complete sentence verbatim. Failed validation or missing credentials use the local explanation. See [retrieval results](docs/evaluation.md).
+- [Classifier training](TRAINING.md) and [model card](docs/model-card.md)
