@@ -43,7 +43,8 @@ def main():
                     rows = db.execute(f"EXPLAIN (ANALYZE, BUFFERS) {query}", params).fetchall()
                     plan = "\n".join(row["QUERY PLAN"] for row in rows)
                     header = f"PostgreSQL {version}; {count} rows; {phase} indexes\n"
-                    (args.output / f"{name}_{phase}.txt").write_text(header + plan + "\n", encoding="utf-8")
+                    report = args.output / f"{name}_{phase}.txt"
+                    report.write_text(header + plan + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

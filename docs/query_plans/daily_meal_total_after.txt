@@ -1,0 +1,9 @@
+PostgreSQL 16.16; 50000 rows; after indexes
+GroupAggregate  (cost=0.29..4.32 rows=1 width=36) (actual time=0.073..0.074 rows=1 loops=1)
+  Buffers: shared hit=1 read=2
+  ->  Index Only Scan using ix_history_meals on claim_history  (cost=0.29..4.31 rows=1 width=10) (actual time=0.066..0.066 rows=1 loops=1)
+        Index Cond: ((employee_id = 'E-C09-01'::text) AND (bill_date = '2026-12-02'::date))
+        Heap Fetches: 0
+        Buffers: shared hit=1 read=2
+Planning Time: 0.172 ms
+Execution Time: 0.093 ms

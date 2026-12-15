@@ -1,0 +1,8 @@
+PostgreSQL 16.16; 50000 rows; after indexes
+Index Scan using ux_history_identity on claim_history  (cost=0.41..8.44 rows=1 width=8) (actual time=0.062..0.062 rows=1 loops=1)
+  Index Cond: ((vendor_key = 'canopytable1'::text) AND (bill_key = 'c15011'::text) AND (bill_date = '2026-12-02'::date) AND (amount = 500.00))
+  Buffers: shared hit=1 read=3
+Planning:
+  Buffers: shared hit=10
+Planning Time: 0.122 ms
+Execution Time: 0.073 ms

@@ -1,0 +1,14 @@
+{
+  "claim_id": "example-meal-001",
+  "employee_id": "example-employee",
+  "grade": "G2",
+  "trip_purpose": "Synthetic site visit",
+  "travel_start": "2026-12-03",
+  "travel_end": "2026-12-03",
+  "submitted_at": "2026-12-05T12:00:00+05:30",
+  "bills": [
+    {
+      "text": "Vendor: Example Meal Counter\nBill No: EX-001\nDate: 03/12/2026\nCategory: meal\nItem: Lunch  540.00\nSubtotal: 540.00\nTax: 27.00\nTotal: 567.00"
+    }
+  ]
+}
