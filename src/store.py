@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import date
 from pathlib import Path
@@ -15,6 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCK_KEY = 63012026
 DEFAULT_DATABASE_URL = "postgresql://expense:expense@localhost:5433/expense"
 DUPLICATE_PREDICATE = "vendor_key <> '' AND bill_key <> '' AND bill_date IS NOT NULL AND amount IS NOT NULL"
+
+
+def database_url() -> str:
+    return os.getenv("DATABASE_URL") or ("" if os.getenv("PGHOST") else DEFAULT_DATABASE_URL)
 
 MEAL_TOTALS = """
     SELECT bill_date, sum(amount) AS total
