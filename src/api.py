@@ -1,13 +1,12 @@
 import logging
 import os
-from src.classifier import MODEL
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from src.extract import BillReadError, ExtractionProvider
+from src.extract import EXTRACTOR_VERSION, BillReadError, ExtractionProvider
 from src.llm import configured_extractor
 from src.models import ClaimInput, Decision
 from src.retrieval import grounded_answer
@@ -76,7 +75,7 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
     @application.get("/version")
     def version():
         return {"commit_sha": os.getenv("GIT_SHA", "unknown"), "policy_version": POLICY_VERSION,
-                "model_version": provider.model_version if provider else MODEL}
+                "model_version": provider.model_version if provider else EXTRACTOR_VERSION}
 
     @application.post("/claims", response_model=Decision, status_code=201)
     def submit(claim: ClaimInput):

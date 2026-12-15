@@ -1,11 +1,26 @@
 import unittest
+from decimal import Decimal
+from types import SimpleNamespace
 
 from src.classifier import classify
-from src.extract import extract_bill
+from src.extract import extract_bill, money, regex_extract
 from src.models import BillInput
 from src.retrieval import explain
 from tests.test_checker import receipt
-from types import SimpleNamespace
+
+
+class EncodingTests(unittest.TestCase):
+    """Guards against a mis-encoded save of src/extract.py, which silently broke these symbols once."""
+
+    def test_rupee_amount(self):
+        self.assertEqual(money("₹1,250.00"), Decimal("1250.00"))
+
+    def test_multiplication_sign_line_items(self):
+        text = receipt(amount="120.00", extra="Item: Tea × 40.00\nItem: Dosa × 60.00")
+        self.assertEqual(regex_extract(text).line_amounts, [Decimal("40.00"), Decimal("60.00")])
+
+    def test_accented_vendor_category(self):
+        self.assertEqual(regex_extract("Café Mocha\nBill No: A1").category, "meal")
 
 
 class ModelTests(unittest.TestCase):

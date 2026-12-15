@@ -2,14 +2,13 @@
 
 import argparse
 import csv
-from src.classifier import MODEL
 import json
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
 from scripts.database import isolated_store, load_history
-from src.extract import extract_bill
+from src.extract import EXTRACTOR_VERSION, extract_bill
 from src.models import ClaimInput
 from src.store import database_url
 
@@ -85,7 +84,7 @@ def predict(data: Path, split: str) -> dict:
         load_history(store, data / "history.csv")
         for claim in claims:
             bills = [extract_bill(source) for source in claim.bills]
-            result = store.record(claim, bills, MODEL)
+            result = store.record(claim, bills, EXTRACTOR_VERSION)
             predictions["checker"][claim.claim_id] = (result.decision, result.rule_id)
             predictions["majority"][claim.claim_id] = ("reject", "R6")
             predictions["heuristic"][claim.claim_id] = baseline(bills)

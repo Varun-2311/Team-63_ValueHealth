@@ -2,12 +2,13 @@
 
 import json
 import os
-from src.classifier import MODEL
 import time
 from dataclasses import dataclass
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+from src.extract import EXTRACTOR_VERSION
 
 PROMPT = (
     "Extract vendor, bill_number, gst_number and evidence from the supplied bill text. "
@@ -25,7 +26,7 @@ class ChatExtractor:
 
     @property
     def model_version(self) -> str:
-        return f"{MODEL}+{self.model}"
+        return f"{EXTRACTOR_VERSION}+{self.model}"
 
     def fields(self, text: str) -> dict | None:
         return self.complete(PROMPT, text)

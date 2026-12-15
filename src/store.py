@@ -1,5 +1,4 @@
 import os
-from src.classifier import MODEL
 import re
 from datetime import date
 from pathlib import Path
@@ -8,7 +7,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from src.extract import ExtractionProvider, extract_bill
+from src.extract import EXTRACTOR_VERSION, ExtractionProvider, extract_bill
 from src.models import ClaimInput, Decision, ExtractedBill
 from src.retrieval import explain, retrieve, search_terms
 from src.rules import POLICY_VERSION, DatabaseFindings, decide
@@ -76,7 +75,7 @@ class Store:
 
     def submit(self, claim: ClaimInput, provider: ExtractionProvider | None = None) -> Decision:
         bills = [extract_bill(source, provider) for source in claim.bills]
-        model_version = provider.model_version if provider else MODEL
+        model_version = provider.model_version if provider else EXTRACTOR_VERSION
         return self.record(claim, bills, model_version)
 
     def record(self, claim: ClaimInput, bills: list[ExtractedBill], model_version: str) -> Decision:
