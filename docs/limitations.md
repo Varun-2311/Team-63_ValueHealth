@@ -1,7 +1,11 @@
 # Known limitations
 
 - The project runs locally for synthetic data. The API lacks authentication and OCR, and the initial extraction assumes INR and a limited set of receipt formats.
-- The default evaluator exercises the regex path. A configured provider can fill selected text fields from quoted evidence. PostgreSQL full-text retrieval can miss synonyms. Vector retrieval is outside this version.
+- Without `LLM_` settings the checker uses regex only (93.1% on hard-dev). With the LLM reader it reaches 100% on hard-dev, but two acceptance bugs were fixed on that set, so the score is optimistic until the hard-test run.
+- The LLM reader depends on an external free-tier API: about 2–8 s per bill, rate limits, and a model that can be withdrawn (`gemini-2.5-flash` was, during the hackathon). Temperature 0 and the response cache keep reruns reproducible; a different model can change results.
+- The model's answers are only used with a verbatim quote. A fact it reads correctly but quotes loosely is ignored, and a model that guesses `other` for a category sends the bill to review rather than rejecting it.
+- PostgreSQL full-text retrieval can miss synonyms: train claims miss R10, whose text describes classes without the word "train". Vector retrieval is outside this version.
+- The improved classifier in the [model card](model-card.md) is evaluated but not yet wired into the live extractor, which still uses `receipt-nb-v1`.
 - The settlement history is a synthetic snapshot. Live processing uses arrival order. Historical reprocessing through the evaluation harness uses submission order.
 - The database uses a global lock for clear transaction semantics in the starter. It limits write throughput. No kickoff rules were announced to the team. Policy v2 adopts the brief's example and two rules the team chose, as recorded in [kickoff requirements](kickoff-requirements.md).
 - The sealed test set is small and template-generated. A strong development score is weak evidence for real or unseen invoices.

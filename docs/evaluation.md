@@ -67,19 +67,19 @@ Because those fixes were found on hard-dev, 100% there is optimistic. Hard-test 
 
 | Split | Checker (regex + LLM) | LLM decides alone | LLM alone, claims needing no database |
 | --- | ---: | ---: | ---: |
-| hard-dev (102) | 100% | 59.8% | 65.5% (55 / 84) |
-| v2-dev (42) | 100% | 50.0% | 70.0% (21 / 30) |
+| hard-dev (102) | 100% | 62.7% | 69.0% (58 / 84) |
+| v2-dev (42) | 100% | 54.8% | 76.7% (23 / 30) |
 
-Twelve of the 144 responses were not a usable decision and count as wrong. Where B2 fails:
+All 144 responses were usable. (A first run got 12 unusable responses, scoring 59.8% and 50.0%; failed calls are not cached, so the rerun retried them. Every answer is now in the local response cache, so reruns from that cache give these numbers exactly; a fresh run without it calls the model again and can differ slightly.) Where B2 fails:
 
 | Cause | Examples (correct / total) |
 | --- | --- |
 | Needs data it cannot see | history cap breach 0/3, vendor-variant and near duplicates 0/6, register mismatch or unregistered employee 0/12 |
 | Exact boundaries and missing fields | hotel at exactly ₹4,000 0/3, hotel with nights missing 0/3, bill two days outside travel 0/3 |
 | Format checks | GSTIN wrong by one character 0/3 |
-| New v2 rules | weekend manager note 5/12 |
+| New v2 rules | weekend manager note 6/12 |
 
-Even on claims that need no database, the model alone gets about a third wrong. This is the case for the design: the model reads bills, and code and SQL decide.
+Even on claims that need no database, the model alone gets a quarter to a third wrong (69.0% and 76.7% correct). This is the case for the design: the model reads bills, and code and SQL decide.
 
 ## Policy v2
 
