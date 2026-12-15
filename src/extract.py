@@ -204,14 +204,18 @@ def quoted(quote, text: str) -> bool:
 def apply_model_judgements(bill: ExtractedBill, candidate: dict, text: str) -> None:
     """Fields regex cannot read, each accepted only with verbatim evidence. The rules engine still decides."""
     category = candidate.get("category")
-    if bill.category is None and category in CATEGORIES and quoted(candidate.get("category_quote"), text):
+    # Only a reimbursable category may be filled. A model's "other" is a guess, not a printed fact,
+    # so the bill stays unidentified and goes to review (R12 needs_more_info) instead of a rejection.
+    if bill.category is None and category in CATEGORIES and category != "other" and quoted(candidate.get("category_quote"), text):
         bill.category = category
         bill.flags.append("llm_fill_category")
 
     item = candidate.get("prohibited_item")
     # Item rows only: labelled lines, "name | amount" rows and "name ..... amount" rows.
-    item_lines = values(text, "item|description|particulars") + [
-        line for line in text.splitlines() if re.search(r"\|\s*\d|\.{3,}\s*(?:₹|Rs\.?)?\s*\d", line)]
+    # Whole lines, so a quote may include the "Item:" label or stop at the item name.
+    item_lines = [line for line in text.splitlines()
+                  if re.match(r"\s*(?:item|description|particulars)\b", line, re.IGNORECASE)
+                  or re.search(r"\|\s*\d|\.{3,}\s*(?:₹|Rs\.?)?\s*\d", line)]
     if not bill.prohibited_item and quoted(item, text) and any(item.strip() in line for line in item_lines):
         bill.prohibited_item = True
         bill.flags.append("llm_prohibited_item")
