@@ -110,7 +110,13 @@ def parse_time(value: str | None) -> time | None:
 def regex_extract(text: str) -> ExtractedBill:
     header = text.lstrip().splitlines()[0].strip() if text.strip() else ""
     vendor = first(text, "vendor|merchant|supplier")
-    if not vendor and 2 <= len(header) <= 80 and re.fullmatch(r"[\w .&'-]+", header):
+    header_is_field = bool(values(
+        header,
+        rf"bill no\.?|invoice|receipt id|date|issued|service date|category|expense type|service|"
+        rf"gstin|gst number|tax id|subtotal|net amount|net|tax|taxes|gst|[cs]gst|{TOTAL_LABEL}|"
+        rf"item|pickup|ride time|route|destination|nights|class",
+    ))
+    if not vendor and not header_is_field and 2 <= len(header) <= 80 and re.fullmatch(r"[\w .&'-]+", header):
         vendor = header
     number = re.search(r"\b(?:bill no\.?|invoice\s*#(?=\s|:)|receipt id)\s*:?\s*([A-Z0-9][A-Z0-9/-]{0,99})\b",
                        text, re.I)
