@@ -19,8 +19,19 @@ MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_PDF_PAGES = 25
 AMOUNT = re.compile(r"(?:(?:INR|₹|Rs\.?)\s*)?([0-9][0-9,]{0,14}(?:\.[0-9]{1,2})?)", re.I)
 ITEM_AMOUNT = re.compile(r"(?:\s{2,}|\s+[x×]\s+|\s+-\s+)(\d[\d,]*\.\d{2})$")
-TOTAL_LABEL = r"grand total|total due|amount due|bill total|total"
-DATE_TOKEN = r"\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9} \d{4}"
+TOTAL_LABEL = (r"grand total|total amount|total payable|total due|amount due|amount payable|net payable|"
+               r"bill amount|bill total|final amount|amount paid|amount received|total")
+# Common receipt vocabulary for each field, independent of any one layout. Longer phrases first.
+VENDOR_LABEL = r"vendor|merchant|supplier|outlet|store|shop|restaurant|sold by|billed by|seller"
+NUMBER_LABEL = (r"bill no\.?|bill number|bill #|invoice no\.?|invoice number|invoice #|inv\.? (?:no|ref)\.?|"
+                r"receipt (?:id|no\.?|number|#)|order (?:id|no\.?|number|#)|txn (?:id|no\.?)|transaction id|"
+                r"ref(?:erence)? no\.?")
+DATE_LABEL = r"bill date|invoice date|order date|txn date|service date|dated|date|issued"
+GST_LABEL = r"gstin/uin|gstin|gst number|gst no\.?|gst regn\.? no\.?|gst reg(?:istration)? no\.?|tax id"
+SUBTOTAL_LABEL = r"subtotal|sub total|taxable value|amount before tax|net amount|net"
+CATEGORY_LABEL = r"category|expense type|expense head|service|type"
+DATE_TOKEN = (r"\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9} \d{4}|"
+              r"\d{1,2}-[A-Za-z]{3,9}-\d{4}")
 CATEGORIES = {
     "meal": "meal|restaurant|kitchen|cafe|café|thali",
     "cab": "cab|taxi|ride",
@@ -67,7 +78,8 @@ def bill_text(source: BillInput) -> str:
 
 def values(text: str, labels: str) -> list[str]:
     # The explicit separator keeps natural-language instructions out of labelled fields.
-    return re.findall(rf"^[ \t]*(?:{labels})[ \t]*(?:[:#][ \t]*|[ \t]{{2,}})([^\r\n]+)", text, re.I | re.M)
+    return re.findall(rf"^[ \t]*(?:{labels})(?:[ \t]*[:#][ \t]*|[ \t]+[-\u2013][ \t]+|[ \t]{{2,}}|(?<=\.)[ \t]+|[ \t]+(?=\d))"
+                      rf"([^\r\n]+)", text, re.I | re.M)
 
 
 def first(text: str, labels: str, maximum: int = 300) -> str | None:
@@ -87,7 +99,7 @@ def dates(value: str) -> list[date]:
     for match in re.finditer(DATE_TOKEN, value, re.I):
         token = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", match[0]).replace(".", "/")
         formats = ("%Y-%m-%d", "%d/%m/%Y", "%d/%m/%y", "%d-%m-%Y", "%d-%m-%y",
-                   "%d %b %Y", "%d %B %Y")
+                   "%d %b %Y", "%d %B %Y", "%d-%b-%Y", "%d-%B-%Y")
         for fmt in formats:
             try:
                 parsed.append(datetime.strptime(token, fmt).date())
@@ -107,9 +119,18 @@ def parse_time(value: str | None) -> time | None:
     return None
 
 
+FIELD_WORDS = re.compile(r"^\s*(?:sub\s*total|total|grand|net|tax|gst|[csi]gst|amount|bill|service|final|round)", re.I)
+
+
+def item_rows(text: str) -> list[str]:
+    """Unlabelled item rows ('Name x1  120.00', 'Name .... Rs 120.00', 'Name | 120.00'), for the prohibited-item check."""
+    row = re.compile(r"^\s*([A-Za-z][^:\n|]*?)\s*(?:\||\.{3,}|\s{2,}|\s+x\d+\s+)\s*(?:₹|Rs\.?|INR)?\s*\d[\d,]*\.\d{2}\s*$")
+    return [match[1] for line in text.splitlines() if (match := row.match(line)) and not FIELD_WORDS.match(line)]
+
+
 def regex_extract(text: str) -> ExtractedBill:
     header = text.lstrip().splitlines()[0].strip() if text.strip() else ""
-    vendor = first(text, "vendor|merchant|supplier")
+    vendor = first(text, VENDOR_LABEL)
     header_is_field = bool(values(
         header,
         rf"bill no\.?|invoice|receipt id|date|issued|service date|category|expense type|service|"
@@ -120,18 +141,20 @@ def regex_extract(text: str) -> ExtractedBill:
         vendor = header
     number = re.search(r"\b(?:bill no\.?|invoice\s*#(?=\s|:)|receipt id)\s*:?\s*([A-Z0-9][A-Z0-9/-]{0,99})\b",
                        text, re.I)
-    bill_dates = dates(first(text, "date|issued|service date") or "")
+    if not number:
+        number = re.match(r"([A-Z0-9][A-Z0-9/-]{0,99})\b", first(text, NUMBER_LABEL) or "", re.I)
+    bill_dates = dates(first(text, DATE_LABEL) or "")
     if not bill_dates:
         inline = re.search(rf"\b(?:date|issued)\s*:\s*({DATE_TOKEN})", text, re.I)
         bill_dates = dates(inline[1]) if inline else []
-    category = first(text, "category|expense type|service", 30)
+    category = first(text, CATEGORY_LABEL, 30)
     category = category.casefold() if category else None
     if category not in CATEGORIES:
         category = next((name for name, pattern in CATEGORIES.items()
                          if re.search(rf"\b(?:{pattern})\b", vendor or "", re.I)), None)
     totals = [money(value) for value in values(text, TOTAL_LABEL)]
-    gst = first(text, "gstin|gst number|tax id", 40)
-    taxes = [amount for value in values(text, r"tax|taxes|gst|[cs]gst(?:\s+[\d.]+%)?")
+    gst = first(text, GST_LABEL, 40)
+    taxes = [amount for value in values(text, r"tax|taxes|gst|[csi]gst(?:\s+[\d.]+%)?")
              if (amount := money(value)) is not None]
     items = values(text, "item")
     line_amounts = []
@@ -139,24 +162,24 @@ def regex_extract(text: str) -> ExtractedBill:
         amount_match = ITEM_AMOUNT.search(item.strip())
         if amount_match and (amount := money(amount_match[1])) is not None:
             line_amounts.append(amount)
-    nights = first(text, "nights")
+    nights = first(text, r"no\. of nights|room nights|nights")
     nights = int(nights) if nights and nights.isascii() and nights.isdigit() and len(nights) <= 3 else None
-    train_class = (first(text, "class", 20) or "").upper()
+    train_class = (first(text, r"travel class|class|coach", 20) or "").upper()
     train_class = "SL" if train_class == "SLEEPER" else train_class
-    route = first(text, "route|destination") or ""
+    route = first(text, "route|destination|journey|trip") or ""
     total = totals[0] if len(set(totals)) == 1 else None
     return ExtractedBill(
         vendor=vendor, bill_number=number[1] if number else None,
         bill_date=bill_dates[0] if len(set(bill_dates)) == 1 else None,
         amount=total, category=category, gst_number=gst.upper() if gst else None,
-        subtotal=money(first(text, "subtotal|net amount|net")), taxes=taxes,
+        subtotal=money(first(text, SUBTOTAL_LABEL)), taxes=taxes,
         line_amounts=line_amounts if len(line_amounts) == len(items) else [],
-        pickup=parse_time(first(text, "pickup|ride time")),
+        pickup=parse_time(first(text, r"pickup time|pick-up|pick up|pickup|ride time")),
         airport=bool(re.search(r"\bairport\b", route, re.I)),
         nights=nights if nights and nights <= 365 else None,
         train_class=train_class if train_class in {"SL", "3A", "2A", "1A"} else None,
         prohibited_item=any(re.search(r"\b(?:beer|wine|whisky|whiskey|vodka|alcohol|tobacco|cigarettes?|personal item)\b",
-                                      item, re.I) for item in items),
+                                      item, re.I) for item in items + item_rows(text)),
         ambiguous_total=len(set(totals)) > 1,
         evidence=next((line[:500] for line in text.splitlines() if values(line, TOTAL_LABEL)), None),
     )
