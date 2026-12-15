@@ -10,7 +10,15 @@ With Python 3.11, Docker and Docker Compose available, run from the repository r
 
     python -m scripts.run
 
-Open the interactive API reference at [localhost:8000/docs](http://127.0.0.1:8000/docs). The stack seeds 50,000 synthetic history rows on first startup. No model credentials are needed for the default local extractor.
+Open the interactive dashboard at [localhost:8000/](http://127.0.0.1:8000/) or the API reference at [localhost:8000/docs](http://127.0.0.1:8000/docs). The stack seeds 50,000 synthetic history rows and the employee register on first startup. No model credentials are needed for the default local extractor.
+
+## Expense Claim Dashboard
+
+The FastAPI server serves the Team 63 Expense Claim Checker dashboard directly at `/` (using static HTML, CSS, and JavaScript under `src/static/`):
+
+- **Backend status sidebar:** Shows live `/health` and `/version` state (`policy_version`, `model_version`, `commit_sha`).
+- **Submit & Analyse:** Supports all `POST /claims` fields (`claim_id`, `employee_id`, `grade`, `trip_purpose`, `travel_start`/`travel_end`, `submitted_at`, `prior_approval_ref`, `manager_note`, and 1–10 bills via receipt text or PDF upload), sample claim presets, client-side validation, and JSON export.
+- **Claim Lookup:** Queries existing claims via `GET /claims/{claim_id}`, `/audit`, and `/explanation` and displays extracted fields, employee register validation, rule findings, and retrieved policy citations.
 
 Try a sample claim with [examples/meal-claim.json](examples/meal-claim.json):
 
