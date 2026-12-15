@@ -36,6 +36,33 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(bill.category, "meal")
         self.assertIn("category_from_nb", bill.flags)
 
+    def test_classifier_abstention_and_normalization_cases(self):
+        cases = {
+            "": None,
+            "--- !!! 12345": None,
+            "dinner": None,
+            "dinner dinner": None,
+            "foobar bazqux": None,
+            "dinner driver": None,
+            "Counter 12 service charge": None,
+            "DINNER RICE": "meal",
+            "DrIvEr ToLl": "cab",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(classify(text), expected)
+
+    def test_unrecognized_explicit_category_skips_classifier_and_other_fallback(self):
+        explicit = receipt(vendor="Sundry Point", category="flight", extra="Item: Dinner rice")
+        bill_explicit = extract_bill(BillInput(text=explicit))
+        self.assertIsNone(bill_explicit.category)
+        self.assertNotIn("category_from_nb", bill_explicit.flags)
+
+        other_text = receipt(vendor="Sundry Point", extra="Item: Stationery notebook").replace("Category: meal\n", "")
+        bill_other = extract_bill(BillInput(text=other_text))
+        self.assertEqual(bill_other.category, "other")
+        self.assertIn("category_from_nb", bill_other.flags)
+
     def test_retrieval_miss_keeps_verified_reason(self):
         finding = SimpleNamespace(rule_id="R6", reason="Daily limit exceeded.")
         self.assertEqual(explain(finding, [{"rule_id": "R1", "body": "Missing"}]), finding.reason)

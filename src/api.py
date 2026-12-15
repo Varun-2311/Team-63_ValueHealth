@@ -53,7 +53,8 @@ class ClaimBodyLimit:
 
 def create_app(store: Store | None = None, provider: ExtractionProvider | None = None) -> FastAPI:
     if store is None:
-        store = Store(database_url(), policy_version=int(os.getenv("POLICY_VERSION", LATEST_POLICY_VERSION)))
+        policy_version = int(os.getenv("POLICY_VERSION") or LATEST_POLICY_VERSION)
+        store = Store(database_url(), policy_version=policy_version)
         provider = configured_extractor()
     application = FastAPI(title="Expense Claim Checker", version="0.1.0")
     application.add_middleware(ClaimBodyLimit)
@@ -65,6 +66,8 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
 
     @application.exception_handler(psycopg.OperationalError)
     @application.exception_handler(psycopg.errors.UndefinedTable)
+    @application.exception_handler(psycopg.errors.InvalidSchemaName)
+    @application.exception_handler(psycopg.errors.InvalidCatalogName)
     async def unavailable(_request: Request, exc: Exception):
         log.warning("database_unavailable error=%s", type(exc).__name__)
         return JSONResponse(status_code=503, content={"detail": "Database is unavailable or uninitialized."})
