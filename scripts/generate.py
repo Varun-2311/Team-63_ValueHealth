@@ -9,10 +9,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from data.scenarios import SCENARIOS, Scenario
+from scripts.generate_hard import hard_dataset, make_hard_split
 from scripts.split import SEED, make_split
 
 HISTORY_FIELDS = ("employee_id", "bill_date", "vendor", "bill_number", "amount", "category")
 LABEL_FIELDS = ("claim_id", "decision", "rule_id", "scenario")
+HARD_LABEL_FIELDS = (*LABEL_FIELDS, "layout", "tags")
 VENDORS = {"meal": "Canopy Table", "cab": "Silver Loop Cabs", "hotel": "Maple Arch Hotel",
            "train": "Pine Line Rail", "other": "Orbit Hobby Shop"}
 
@@ -121,11 +123,20 @@ def main() -> None:
     parser.add_argument("--history-rows", type=int, default=50000)
     parser.add_argument("--output", type=Path, default=Path(".data"))
     parser.add_argument("--seal", action="store_true", help="Maintainer only: write the checked-in sealed labels.")
+    parser.add_argument("--seal-hard", action="store_true",
+                        help="Maintainer only: write the checked-in sealed hard-set labels.")
     args = parser.parse_args()
     split = json.loads(Path("data/split.json").read_text(encoding="utf-8"))
     if split != make_split(args.seed):
         parser.error("The seed does not reproduce the checked-in split.")
     claims, labels, planted = dataset(split)
+    hard_split = json.loads(Path("data/split_hard.json").read_text(encoding="utf-8"))
+    if hard_split != make_hard_split(hard_split["seed"]):
+        parser.error("data/split_hard.json does not match its recorded seed.")
+    hard_claims, hard_labels, hard_planted = hard_dataset(hard_split, hard_split["seed"])
+    planted += hard_planted
+    for name in ("dev", "test"):
+        claims[f"hard-{name}"] = hard_claims[name]
     if args.history_rows < len(planted):
         parser.error("History size must accommodate the planted cases.")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -133,6 +144,8 @@ def main() -> None:
         payload = "".join(json.dumps(claim) + "\n" for claim in claims[name])
         (args.output / f"{name}.jsonl").write_text(payload, encoding="utf-8")
     (args.output / "dev_labels.csv").write_text(csv_text(LABEL_FIELDS, labels["dev"]), encoding="utf-8")
+    (args.output / "hard-dev_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, hard_labels["dev"]),
+                                                     encoding="utf-8")
     with (args.output / "history.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(HISTORY_FIELDS)
@@ -142,6 +155,11 @@ def main() -> None:
         sealed = Path("data/sealed")
         sealed.mkdir(exist_ok=True)
         (sealed / "test_labels.csv").write_text(csv_text(LABEL_FIELDS, labels["test"]), encoding="utf-8")
+    if args.seal_hard:
+        sealed = Path("data/sealed")
+        sealed.mkdir(exist_ok=True)
+        (sealed / "hard_test_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, hard_labels["test"]),
+                                                     encoding="utf-8")
 
 
 if __name__ == "__main__":
