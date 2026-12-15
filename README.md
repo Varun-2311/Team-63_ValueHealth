@@ -35,7 +35,22 @@ The API serves a static dashboard at `/` (`src/static/`). It shows live `/health
 
 ## Results
 
-Decision accuracy on the development splits. The three test splits are sealed and have not been run; they are evaluated once, at the final run.
+### Final test run (sealed splits, run once)
+
+Run once at commit `a74a449`, after all development work. Predictions and metrics are in [results/final/](results/final/).
+
+| System | test (32) | hard-test (68) | v2-test (28) |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 56.2% | 26.5% | 28.6% |
+| Threshold heuristic | 31.2% | 32.4% | 32.1% |
+| Checker, regex only | **100%** | **58.8%** | **100%** |
+| Checker, regex + LLM | **100%** | not completed | not completed |
+
+**Hard-test is the headline finding.** On the receipt layouts seen in dev the checker scores 31/34; on the two layouts held back for test it scores 9/34. The decision logic holds (100% on test and v2-test), but the regex reader does not generalise to new receipt formats: unseen layouts label fields differently (`Invoice No`, `Bill Date`, `Total Payable`), so the bill number, total and GSTIN are not found and 25 of the 28 errors are R1 (missing fields). The fix, letting the LLM fill any field regex misses with a verified quote, is described in [docs/evaluation.md](docs/evaluation.md) but was not measured or shipped: the Gemini free tier allows 500 requests a day, and that limit ran out part-way through the hard-test LLM run. Its partial output was discarded.
+
+### Development splits
+
+Decision accuracy on the development splits, where all tuning happened.
 
 | System | dev (96) | hard-dev (102) | v2-dev (42) |
 | --- | ---: | ---: | ---: |
