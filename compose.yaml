@@ -28,6 +28,7 @@ services:
       PGDATABASE: expense
       PGPASSWORD: "${POSTGRES_PASSWORD:-expense}"
       GIT_SHA: "${GIT_SHA:-unknown}"
+      POLICY_VERSION: "${POLICY_VERSION:-2}"
       LLM_BASE_URL: "${LLM_BASE_URL:-}"
       LLM_API_KEY: "${LLM_API_KEY:-}"
       LLM_MODEL: "${LLM_MODEL:-}"

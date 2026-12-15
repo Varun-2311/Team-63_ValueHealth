@@ -19,6 +19,6 @@ Amounts are in INR. Use the printed bill date for per-day totals. Claims are pro
 
 Reject takes precedence over needs more info, which takes precedence over approve. Ties go to the lowest rule number. A multi-bill claim takes the most severe finding. If the claim is approved, cite the category rule for the first supplied bill. Normalize vendor and bill numbers by removing non-alphanumeric ASCII characters and lowercasing. For R5 use line items in addition to subtotal and taxes if line items are enumerated.
 
-## Kickoff changes
+## Later versions
 
-Record the announced rules in a new policy version, preserve v1, and add independent labelled examples and a database migration once the actual requirements are known.
+The v1 rules above stay in force for policy version 1. [Policy v2](policy_v2.md) adds R13 and R14 and grade-based caps for R6 and R9.

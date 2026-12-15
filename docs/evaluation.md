@@ -37,3 +37,28 @@ All seven errors are checker limitations. The labels are correct.
 | No printed category, food items only | 1 | The classifier recognised one food word and abstained, so the claim went to needs more info under R12 |
 
 No held-out (hard-test) predictions have been generated. Unseen-layout performance is unmeasured until the final run.
+
+## Policy v2
+
+The v2 set has 14 scenarios with 5 variants each: 42 development and 28 sealed held-out claims (tag 'test-sealed-v2'). The scenarios exercise R13, R14, the grade-based caps and rule precedence. Each split is scored under the policy its labels were written for: v1 and hard under v1, v2 under v2.
+
+| Development split | v1 rules (before) | v2 engine (after) |
+| --- | ---: | ---: |
+| v2-dev (42 claims, labelled under v2) | 42.9% | 100.0% |
+| v1 dev (96 claims, labelled under v1) | 100.0% | 100.0% under v1 |
+| hard-dev (102 claims, labelled under v1) | 93.1% | 93.1% under v1 |
+
+Before v2, every v2-dev error came from a new or amended rule:
+- weekend bills without a note were approved;
+- grade mismatches and unregistered employees were approved;
+- senior meals and hotels within their grade caps were rejected under the flat cap;
+- rail claims without a form grade went to needs more info.
+
+The majority and heuristic baselines score 28.6% and 40.5% on v2-dev.
+
+'python -m evaluation.policy_diff' re-decides development claims under both versions:
+- **v1 dev:** 0 of 96 decisions change. All bills fall on weekdays, and every claimant is registered at their form grade.
+- **hard-dev:** 21 of 102 decisions change, each traced to a v2 rule:
+  - 17 claims with weekend bills and no note move to needs more info under R13. Two of them are G3 meal claims that breached the flat ₹800 cap but fall within the ₹1,000 G3 cap, so R13 becomes the citation;
+  - 2 senior claims pass a grade cap they failed under the flat v1 cap;
+  - 2 claims without a form grade are resolved from the register.

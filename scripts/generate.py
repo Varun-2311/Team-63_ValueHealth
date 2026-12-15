@@ -10,6 +10,7 @@ from pathlib import Path
 
 from data.scenarios import SCENARIOS, Scenario
 from scripts.generate_hard import hard_dataset, make_hard_split
+from scripts.generate_v2 import REGISTER_FIELDS, make_v2_split, register_rows, v2_dataset
 from scripts.split import SEED, make_split
 
 HISTORY_FIELDS = ("employee_id", "bill_date", "vendor", "bill_number", "amount", "category")
@@ -123,6 +124,7 @@ def main() -> None:
     parser.add_argument("--history-rows", type=int, default=50000)
     parser.add_argument("--output", type=Path, default=Path(".data"))
     parser.add_argument("--seal", action="store_true", help="Maintainer only: write the checked-in sealed labels.")
+    parser.add_argument("--seal-v2", action="store_true", help="Maintainer only: write the sealed v2 labels.")
     parser.add_argument("--seal-hard", action="store_true",
                         help="Maintainer only: write the checked-in sealed hard-set labels.")
     args = parser.parse_args()
@@ -137,6 +139,17 @@ def main() -> None:
     planted += hard_planted
     for name in ("dev", "test"):
         claims[f"hard-{name}"] = hard_claims[name]
+    v2_split = json.loads(Path("data/split_v2.json").read_text(encoding="utf-8"))
+    if v2_split != make_v2_split(v2_split["seed"]):
+        parser.error("data/split_v2.json does not match its recorded seed.")
+    v2_claims, v2_labels, v2_register = v2_dataset(v2_split, v2_split["seed"])
+    for name in ("dev", "test"):
+        claims[f"v2-{name}"] = v2_claims[name]
+    # Register v1 and hard claimants at their form grade (a seeded grade when the form omits it).
+    grade_rng = random.Random(f"{args.seed}:form-grades")
+    claim_grades = {claim["employee_id"]: claim["grade"] or grade_rng.choice(("G1", "G2", "G3", "G4", "G5"))
+                    for name in ("dev", "test", "hard-dev", "hard-test") for claim in claims[name]}
+    claim_grades.update(v2_register)
     if args.history_rows < len(planted):
         parser.error("History size must accommodate the planted cases.")
     args.output.mkdir(parents=True, exist_ok=True)
@@ -144,6 +157,9 @@ def main() -> None:
         payload = "".join(json.dumps(claim) + "\n" for claim in claims[name])
         (args.output / f"{name}.jsonl").write_text(payload, encoding="utf-8")
     (args.output / "dev_labels.csv").write_text(csv_text(LABEL_FIELDS, labels["dev"]), encoding="utf-8")
+    (args.output / "v2-dev_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, v2_labels["dev"]), encoding="utf-8")
+    (args.output / "employees.csv").write_text(csv_text(REGISTER_FIELDS, register_rows(args.seed, claim_grades)),
+                                               encoding="utf-8")
     (args.output / "hard-dev_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, hard_labels["dev"]),
                                                      encoding="utf-8")
     with (args.output / "history.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -155,6 +171,10 @@ def main() -> None:
         sealed = Path("data/sealed")
         sealed.mkdir(exist_ok=True)
         (sealed / "test_labels.csv").write_text(csv_text(LABEL_FIELDS, labels["test"]), encoding="utf-8")
+    if args.seal_v2:
+        Path("data/sealed").mkdir(exist_ok=True)
+        Path("data/sealed/v2_test_labels.csv").write_text(csv_text(HARD_LABEL_FIELDS, v2_labels["test"]),
+                                                          encoding="utf-8")
     if args.seal_hard:
         sealed = Path("data/sealed")
         sealed.mkdir(exist_ok=True)

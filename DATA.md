@@ -26,3 +26,15 @@ The v1 set is easy by design: 16 templated scenarios that the checker scores 100
 - **Seal.** 'data/split_hard.json' and 'data/sealed/hard_test_labels.csv' were committed and tagged 'test-sealed-hard' before any extractor or rule change. The person who designed the scenarios had read the v1 checker, so the set is independent of the checker's results but not of its authors' knowledge of it.
 
 Run 'python -m scripts.generate' from the checkout to regenerate input data. The committed split manifest records seed 63. The seal tag identifies the pre-implementation split and labels.
+
+## Policy v2 set and employee register
+
+'scripts/generate_v2.py' builds 14 scenarios from 'data/scenarios_v2.py' with 5 seeded variants each, giving 42 development and 28 held-out claims. The scenarios are labelled under 'data/policy_v2.md'. Their defaults keep bills on weekdays and the registered grade equal to the form grade, so only the scenario's own fact decides the outcome. The v2 claims use the seen receipt layouts only, to separate the new rules from unseen-format extraction. 'data/split_v2.json' and 'data/sealed/v2_test_labels.csv' were committed and tagged 'test-sealed-v2' before the migration or any v2 engine code.
+
+'.data/employees.csv' is the synthetic employee register:
+- every claimant, registered at their form grade (a seeded grade where the form omits it);
+- the v2 register-mismatch cases, registered at a lower grade;
+- the 500 history employees;
+- the documented sample employee.
+
+Unregistered-employee scenarios are left out on purpose.

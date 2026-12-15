@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from scripts.database import isolated_store, load_history
+from scripts.database import isolated_store, load_seed
 from src.models import ClaimInput
 from src.store import database_url
 
@@ -24,7 +24,7 @@ def main():
     rankings = {}
     with isolated_store(database_url()) as store:
         store.initialize()
-        load_history(store, data / "history.csv")
+        load_seed(store, data)
         with store.connect() as db:
             rules = db.execute("SELECT rule_id, body FROM policy_rule WHERE version=1").fetchall()
         claims = [ClaimInput.model_validate_json(line) for line in (data / "dev.jsonl").read_text().splitlines()]
