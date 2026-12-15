@@ -70,7 +70,7 @@ Because those fixes were found on hard-dev, 100% there is optimistic. Hard-test 
 | hard-dev (102) | 100% | 62.7% | 69.0% (58 / 84) |
 | v2-dev (42) | 100% | 54.8% | 76.7% (23 / 30) |
 
-All 144 responses were usable. (A first run got 12 unusable responses, scoring 59.8% and 50.0%; failed calls are not cached, so the rerun retried them. Every answer is now cached, so these numbers reproduce exactly.) Where B2 fails:
+All 144 responses were usable. (A first run got 12 unusable responses, scoring 59.8% and 50.0%; failed calls are not cached, so the rerun retried them. Every answer is now in the local response cache, so reruns from that cache give these numbers exactly; a fresh run without it calls the model again and can differ slightly.) Where B2 fails:
 
 | Cause | Examples (correct / total) |
 | --- | --- |
