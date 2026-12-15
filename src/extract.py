@@ -9,8 +9,12 @@ from typing import Protocol
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from src.classifier import MODEL as CLASSIFIER_MODEL
+from src.classifier import classify
 from src.models import BillInput, ExtractedBill
 
+# Recorded as model_version when no LLM provider is configured.
+EXTRACTOR_VERSION = f"regex-v1+{CLASSIFIER_MODEL}"
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_PDF_PAGES = 25
 AMOUNT = re.compile(r"(?:(?:INR|₹|Rs\.?)\s*)?([0-9][0-9,]{0,14}(?:\.[0-9]{1,2})?)", re.I)
@@ -155,6 +159,11 @@ def regex_extract(text: str) -> ExtractedBill:
 def extract_bill(source: BillInput, provider: ExtractionProvider | None = None) -> ExtractedBill:
     text = bill_text(source)
     bill = regex_extract(text)
+    if bill.category is None and not values(text, "category|expense type|service"):
+        descriptions = values(text, "item|description|particulars|route")
+        bill.category = classify(" ".join([bill.vendor or "", *descriptions]))
+        if bill.category:
+            bill.flags.append("category_from_nb")
     if provider is None or not text.strip():
         return bill
     candidate = provider.fields(text)

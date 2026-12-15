@@ -6,9 +6,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from src.extract import BillReadError, ExtractionProvider
+from src.extract import EXTRACTOR_VERSION, BillReadError, ExtractionProvider
 from src.llm import configured_extractor
 from src.models import ClaimInput, Decision
+from src.retrieval import grounded_answer
 from src.rules import POLICY_VERSION
 from src.store import ClaimExists, Store, database_url
 
@@ -74,7 +75,7 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
     @application.get("/version")
     def version():
         return {"commit_sha": os.getenv("GIT_SHA", "unknown"), "policy_version": POLICY_VERSION,
-                "model_version": provider.model_version if provider else "regex-v1"}
+                "model_version": provider.model_version if provider else EXTRACTOR_VERSION}
 
     @application.post("/claims", response_model=Decision, status_code=201)
     def submit(claim: ClaimInput):
@@ -101,6 +102,13 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
         if result is None:
             raise HTTPException(404, "Claim not found.")
         return result
+
+    @application.get("/claims/{claim_id}/explanation")
+    def explanation(claim_id: str):
+        result = store.get_decision(claim_id)
+        if result is None:
+            raise HTTPException(404, "Claim not found.")
+        return grounded_answer(result, provider)
 
     return application
 

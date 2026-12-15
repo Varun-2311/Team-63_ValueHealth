@@ -7,8 +7,9 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from src.extract import ExtractionProvider, extract_bill
+from src.extract import EXTRACTOR_VERSION, ExtractionProvider, extract_bill
 from src.models import ClaimInput, Decision, ExtractedBill
+from src.retrieval import explain, retrieve, search_terms
 from src.rules import POLICY_VERSION, DatabaseFindings, decide
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,7 +75,7 @@ class Store:
 
     def submit(self, claim: ClaimInput, provider: ExtractionProvider | None = None) -> Decision:
         bills = [extract_bill(source, provider) for source in claim.bills]
-        model_version = provider.model_version if provider else "regex-v1"
+        model_version = provider.model_version if provider else EXTRACTOR_VERSION
         return self.record(claim, bills, model_version)
 
     def record(self, claim: ClaimInput, bills: list[ExtractedBill], model_version: str) -> Decision:
@@ -105,7 +106,10 @@ class Store:
                 totals = db.execute(MEAL_TOTALS, (claim.employee_id, date_list, claim.employee_id,
                                                 date_list, claim.claim_id)).fetchall()
                 context.meal_totals = {item["bill_date"]: item["total"] for item in totals}
+            terms = search_terms(claim, bills, context)
+            hits = retrieve(db, POLICY_VERSION, terms)
             primary, findings = decide(claim, bills, context)
+            explanation = explain(primary, hits)
             rule = db.execute("SELECT body FROM policy_rule WHERE version = %s AND rule_id = %s",
                               (POLICY_VERSION, primary.rule_id)).fetchone()
             decided = db.execute("""
@@ -114,6 +118,8 @@ class Store:
             """, (claim.claim_id, primary.decision, primary.rule_id, POLICY_VERSION, primary.reason,
                   model_version)).fetchone()
             payload = {
+                "retrieved_rules": hits, "explanation": explanation, "search_terms": terms,
+                "citation_hit": any(hit["rule_id"] == primary.rule_id for hit in hits),
                 "findings": [finding.model_dump(mode="json") for finding in findings],
                 "bills": [bill.model_dump(mode="json") for bill in bills], "policy_text": rule["body"],
                 "model_version": model_version, "policy_version": POLICY_VERSION,
@@ -121,7 +127,7 @@ class Store:
             }
             db.execute("INSERT INTO audit_log (claim_id, event, payload) VALUES (%s, 'decision', %s)",
                        (claim.claim_id, Jsonb(payload)))
-            return Decision(**decided, findings=findings, policy_text=rule["body"])
+            return Decision(**decided, retrieved_rules=hits, explanation=explanation, findings=findings, policy_text=rule["body"])
 
     @staticmethod
     def _save_bill(db, claim_id: str, ordinal: int, bill: ExtractedBill) -> str | None:
@@ -158,7 +164,8 @@ class Store:
     def get_decision(self, claim_id: str) -> Decision | None:
         with self.connect() as db:
             row = db.execute("""
-                SELECT d.*, a.payload->'findings' AS findings, p.body AS policy_text
+                SELECT d.*, COALESCE(a.payload->'retrieved_rules', '[]'::jsonb) AS retrieved_rules,
+                       a.payload->>'explanation' AS explanation, a.payload->'findings' AS findings, p.body AS policy_text
                 FROM decision d JOIN policy_rule p ON (p.version, p.rule_id) = (d.policy_version, d.rule_id)
                 JOIN audit_log a USING (claim_id) WHERE d.claim_id = %s AND a.event = 'decision'
             """, (claim_id,)).fetchone()
