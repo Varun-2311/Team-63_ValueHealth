@@ -1,10 +1,12 @@
 import logging
 import os
+from pathlib import Path
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.extract import EXTRACTOR_VERSION, BillReadError, ExtractionProvider
 from src.llm import configured_extractor
@@ -14,6 +16,7 @@ from src.rules import LATEST_POLICY_VERSION
 from src.store import ClaimExists, Store, database_url
 
 log = logging.getLogger("uvicorn.error")
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 class ClaimBodyLimit:
@@ -109,6 +112,13 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
         if result is None:
             raise HTTPException(404, "Claim not found.")
         return grounded_answer(result, provider)
+
+    if STATIC_DIR.is_dir():
+        application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+        @application.get("/", include_in_schema=False)
+        def dashboard():
+            return FileResponse(STATIC_DIR / "index.html")
 
     return application
 

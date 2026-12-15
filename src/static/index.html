@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team 63 — Expense Claim Checker</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">T63</div>
+        <div>
+          <div class="brand-title">Team 63</div>
+          <div class="brand-sub">Expense Claim Checker</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-view="submit-view" aria-current="page">
+          Submit &amp; Analyse
+        </button>
+        <button type="button" class="nav-item" data-view="lookup-view">
+          Claim Lookup
+        </button>
+        <a class="nav-item nav-link" href="/docs" target="_blank" rel="noopener noreferrer">
+          Swagger API Docs ↗
+        </a>
+        <a class="nav-item nav-link" href="/openapi.json" target="_blank" rel="noopener noreferrer">
+          OpenAPI Schema ↗
+        </a>
+      </nav>
+
+      <section class="system-panel" aria-label="Backend Status">
+        <div class="panel-label">Backend Status</div>
+        <div id="connection-badge" class="conn-badge conn-checking" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="connection-text">Checking API…</span>
+        </div>
+        <dl class="meta-list">
+          <div>
+            <dt>Active Policy</dt>
+            <dd id="meta-policy">—</dd>
+          </div>
+          <div>
+            <dt>Model Version</dt>
+            <dd id="meta-model" class="mono">—</dd>
+          </div>
+          <div>
+            <dt>Commit SHA</dt>
+            <dd id="meta-sha" class="mono">—</dd>
+          </div>
+        </dl>
+        <button type="button" id="refresh-status-btn" class="btn btn-ghost btn-sm">Refresh Status</button>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Expense Claim Compliance Console</h1>
+          <p class="subtitle">Track A · Deterministic extraction, PostgreSQL policy engine &amp; grounded citations</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="sr-only" for="sample-preset">Sample Claim Preset</label>
+          <select id="sample-preset" class="select-compact" aria-label="Sample Claim Preset">
+            <option value="meal-approve">Sample: Clean Meal (Approve)</option>
+            <option value="weekend-missing-note">Sample: Weekend Without Note (R13)</option>
+            <option value="unregistered-emp">Sample: Unregistered Employee (R14)</option>
+            <option value="grade-cap-over">Sample: G2 Meal Over Cap (R6)</option>
+            <option value="missing-gst">Sample: Hotel &gt; ₹1,000 No GSTIN (R4)</option>
+          </select>
+          <button type="button" id="load-sample-btn" class="btn btn-secondary">Load Sample Claim</button>
+        </div>
+      </header>
+
+      <div id="global-alert" class="alert hidden" role="alert" aria-live="assertive"></div>
+
+      <!-- Submit & Analyse View -->
+      <section id="submit-view" class="workspace-grid">
+        <div class="card form-card">
+          <div class="card-header">
+            <h2>Submit Expense Claim</h2>
+            <span class="hint">All decisions are computed live by the backend engine</span>
+          </div>
+
+          <form id="claim-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="claim_id">Claim ID <span class="req">*</span></label>
+                <div class="input-with-action">
+                  <input id="claim_id" name="claim_id" type="text" required pattern="^[A-Za-z0-9_.-]+$"
+                         maxlength="100" placeholder="e.g. CLM-2026-001">
+                  <button type="button" id="gen-id-btn" class="btn btn-ghost btn-sm" title="Generate unique Claim ID">New ID</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="employee_id">Employee ID <span class="req">*</span></label>
+                <input id="employee_id" name="employee_id" type="text" required pattern="^[A-Za-z0-9_.-]+$"
+                       maxlength="100" placeholder="e.g. example-employee">
+              </div>
+
+              <div class="field">
+                <label for="grade">Employee Grade (Form)</label>
+                <select id="grade" name="grade">
+                  <option value="">Use Employee Register (Omitted)</option>
+                  <option value="G1">G1</option>
+                  <option value="G2">G2</option>
+                  <option value="G3">G3</option>
+                  <option value="G4">G4</option>
+                  <option value="G5">G5</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="trip_purpose">Trip Purpose</label>
+                <input id="trip_purpose" name="trip_purpose" type="text" maxlength="500" placeholder="e.g. Client site visit">
+              </div>
+
+              <div class="field">
+                <label for="travel_start">Travel Start Date</label>
+                <input id="travel_start" name="travel_start" type="date">
+              </div>
+
+              <div class="field">
+                <label for="travel_end">Travel End Date</label>
+                <input id="travel_end" name="travel_end" type="date">
+              </div>
+
+              <div class="field">
+                <label for="submitted_at">Submission Timestamp (Local) <span class="req">*</span></label>
+                <input id="submitted_at" name="submitted_at" type="datetime-local" required>
+              </div>
+
+              <div class="field">
+                <label for="prior_approval_ref">Prior Approval Reference</label>
+                <input id="prior_approval_ref" name="prior_approval_ref" type="text" maxlength="100"
+                       placeholder="Required for hotel above grade cap (R9)">
+              </div>
+
+              <div class="field field-full">
+                <label for="manager_note">Weekend Manager Note (R13)</label>
+                <input id="manager_note" name="manager_note" type="text" maxlength="1000"
+                       placeholder="Required if any bill is dated Saturday or Sunday">
+              </div>
+            </div>
+
+            <div class="bills-header">
+              <div>
+                <h3>Bills / Receipts <span class="req">*</span></h3>
+                <p class="hint">Provide 1–10 bills using raw receipt text or a text-based PDF upload (max 5 MiB).</p>
+              </div>
+              <button type="button" id="add-bill-btn" class="btn btn-secondary btn-sm">+ Add Bill</button>
+            </div>
+
+            <div id="bills-container" class="bills-list"></div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                <span class="spinner hidden" id="submit-spinner" aria-hidden="true"></span>
+                <span id="submit-btn-text">Analyse Claim</span>
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-ghost">Reset Form</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card result-card" aria-live="polite">
+          <div class="card-header">
+            <h2>Decision &amp; Policy Audit</h2>
+            <div class="result-toolbar">
+              <button type="button" id="explain-btn" class="btn btn-secondary btn-sm hidden">Refresh Explanation</button>
+              <button type="button" id="download-json-btn" class="btn btn-ghost btn-sm hidden">Download JSON</button>
+            </div>
+          </div>
+
+          <div id="result-empty" class="empty-state">
+            <p>Submit a claim or look up an existing Claim ID to inspect the backend decision, extracted bill facts, and policy citations.</p>
+          </div>
+
+          <div id="result-content" class="hidden">
+            <div id="decision-banner" class="decision-banner">
+              <div>
+                <div class="decision-pill" id="res-decision-badge">—</div>
+                <div class="decision-meta">
+                  <span>Claim <strong id="res-claim-id" class="mono">—</strong></span>
+                  <span>Rule <strong id="res-rule-id" class="mono">—</strong></span>
+                  <span>Policy <strong id="res-policy-version">v—</strong></span>
+                </div>
+              </div>
+              <div class="decision-right">
+                <div class="small-label">Model Version</div>
+                <div id="res-model-version" class="mono small-val">—</div>
+                <div id="res-decided-at" class="small-label">—</div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h3>Policy Reason &amp; Grounded Explanation</h3>
+              <p id="res-reason" class="reason-text"></p>
+              <div class="callout-box">
+                <div class="callout-head">
+                  <span>Policy Clause (<span id="res-policy-rule-label" class="mono">—</span>)</span>
+                  <span id="res-explanation-source" class="tag">source: local</span>
+                </div>
+                <p id="res-policy-text" class="callout-body"></p>
+                <p id="res-explanation" class="callout-sub"></p>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h3>Employee Validation &amp; Rule Findings</h3>
+              <div id="res-employee-status" class="status-chip-row"></div>
+              <ul id="res-findings" class="findings-list"></ul>
+            </div>
+
+            <div class="detail-section">
+              <h3>Extracted Bill Information</h3>
+              <div id="res-bills" class="extracted-bills"></div>
+            </div>
+
+            <div class="detail-section">
+              <h3>Retrieved Policy Citations (PostgreSQL FTS)</h3>
+              <ul id="res-citations" class="citations-list"></ul>
+            </div>
+
+            <details class="audit-details">
+              <summary>Audit Record &amp; Search Terms</summary>
+              <div class="audit-meta-grid">
+                <div><span class="small-label">Audit Created:</span> <span id="res-audit-time" class="mono"></span></div>
+                <div><span class="small-label">Citation Hit:</span> <span id="res-citation-hit" class="mono"></span></div>
+                <div><span class="small-label">Degraded Mode:</span> <span id="res-degraded" class="mono"></span></div>
+              </div>
+              <div class="small-label">Search Terms</div>
+              <p id="res-search-terms" class="mono terms-box"></p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Claim Lookup View -->
+      <section id="lookup-view" class="hidden">
+        <div class="card lookup-card">
+          <div class="card-header">
+            <h2>Look Up Stored Claim</h2>
+            <span class="hint">Fetches stored decision, audit payload, and explanation from PostgreSQL</span>
+          </div>
+          <form id="lookup-form" class="lookup-bar">
+            <label class="sr-only" for="lookup-claim-id">Claim ID</label>
+            <input id="lookup-claim-id" type="text" required pattern="^[A-Za-z0-9_.-]+$"
+                   placeholder="Enter Claim ID (e.g. example-meal-001)">
+            <button type="submit" id="lookup-btn" class="btn btn-primary">Fetch Claim</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="bill-template">
+    <div class="bill-item">
+      <div class="bill-item-head">
+        <span class="bill-title">Bill #1</span>
+        <div class="bill-mode-group">
+          <button type="button" class="mode-btn active" data-mode="text">Receipt Text</button>
+          <button type="button" class="mode-btn" data-mode="pdf">PDF Upload</button>
+          <button type="button" class="btn btn-ghost btn-sm remove-bill-btn">Remove</button>
+        </div>
+      </div>
+      <div class="bill-text-panel">
+        <label class="sr-only">Bill Text</label>
+        <textarea class="bill-textarea" rows="7" placeholder="Vendor: Example Meal Counter&#10;Bill No: EX-001&#10;Date: 03/12/2026&#10;Category: meal&#10;Subtotal: 540.00&#10;Tax: 27.00&#10;Total: 567.00"></textarea>
+      </div>
+      <div class="bill-pdf-panel hidden">
+        <label class="file-drop">
+          <input type="file" class="bill-file-input" accept="application/pdf,.pdf">
+          <span class="file-label">Choose a text-based PDF (max 5 MiB, 25 pages)</span>
+        </label>
+        <div class="file-status mono"></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
