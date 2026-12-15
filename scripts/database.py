@@ -28,25 +28,26 @@ def load_history(store: Store, path: Path, *, if_empty=False) -> None:
                     copy.write(block)
 
 
-def load_register(store: Store, path: Path, *, if_empty=False) -> None:
-    """Load the employee register used by policy v2 (R14 and grade-based caps)."""
+def load_register(store: Store, path: Path) -> int:
+    """Add register rows for employees not yet registered (R14, grade-based caps).
+
+    Existing entries are never overwritten, so a running database picks up new employees safely.
+    """
     with store.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK_KEY,))
-        if db.execute("SELECT EXISTS (SELECT 1 FROM employee) AS found").fetchone()["found"]:
-            if if_empty:
-                return
-            raise ValueError("The employee register is already loaded.")
+        db.execute("CREATE TEMP TABLE register_load (LIKE employee) ON COMMIT DROP")
         with path.open("rb") as register, db.cursor() as cursor:
             with cursor.copy("""
-                COPY employee (employee_id, grade, manager_id) FROM STDIN WITH (FORMAT CSV, HEADER MATCH)
+                COPY register_load (employee_id, grade, manager_id) FROM STDIN WITH (FORMAT CSV, HEADER MATCH)
             """) as copy:
                 while block := register.read(128 * 1024):
                     copy.write(block)
+        return db.execute("INSERT INTO employee SELECT * FROM register_load ON CONFLICT DO NOTHING").rowcount
 
 
 def load_seed(store: Store, data: Path, *, if_empty=False) -> None:
     load_history(store, data / "history.csv", if_empty=if_empty)
-    load_register(store, data / "employees.csv", if_empty=if_empty)
+    load_register(store, data / "employees.csv")
 
 
 @contextmanager

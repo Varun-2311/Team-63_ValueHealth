@@ -148,6 +148,7 @@ def register_rows(seed: int, claim_grades: dict, history_employees: int = 500) -
     """Employee register: every claimant with a known grade, plus the history employees."""
     rng = random.Random(f"{seed}:register")
     rows = {employee: grade for employee, grade in claim_grades.items() if grade}
+    rows["example-employee"] = "G2"  # the documented sample in examples/meal-claim.json
     for number in range(1, history_employees + 1):
         rows.setdefault(f"H-{number:04}", rng.choice(GRADES))
     return [(employee, grade, f"M-{rng.randint(1, 40):03}") for employee, grade in sorted(rows.items())]
