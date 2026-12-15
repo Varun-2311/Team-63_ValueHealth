@@ -66,7 +66,15 @@ class Finding(BaseModel):
     bill_ordinal: int | None = None
 
 
+class PolicyHit(BaseModel):
+    rule_id: str
+    body: str
+    score: float
+
+
 class Decision(BaseModel):
+    retrieved_rules: list[PolicyHit] = Field(default_factory=list)
+    explanation: str | None = None
     claim_id: str
     decision: Outcome
     rule_id: str
