@@ -38,6 +38,49 @@ All seven errors are checker limitations. The labels are correct.
 
 No held-out (hard-test) predictions have been generated. Unseen-layout performance is unmeasured until the final run.
 
+## LLM extraction (dev splits)
+
+The LLM reads only what regex cannot: an amount written in words, an indirectly named prohibited item, and a category that is not printed. Each answer is accepted only with a verbatim quote from the bill, and the rules engine still makes every decision. Run with all three `LLM_` variables set:
+
+    python -m evaluation.run --split hard-dev --llm
+
+Model: `gemini-3.5-flash-lite` through Gemini's OpenAI-compatible endpoint, temperature 0. Responses are cached on disk (`LLM_CACHE_DIR`), so reruns use no quota. About 2–8 s per bill on the free tier.
+
+| Split | Regex only | Regex + LLM |
+| --- | ---: | ---: |
+| dev (96) | 100% | 100% |
+| hard-dev (102) | 93.1% | **100%** |
+| v2-dev (42) | 100% | 100% |
+
+All seven regex errors are fixed: three amount-in-words mismatches now go to needs more info (R5), three indirectly named drinks are rejected (R7), and the food-only bill gets its category with a quote.
+
+The first LLM run scored 94.1% on hard-dev. Two acceptance bugs, found on hard-dev and fixed with unit tests, account for the gap:
+
+1. **Quoted item rows were rejected.** The model quoted whole rows (`Item: Lager pint  111.53`), but the check compared quotes with the text after the label only. It now compares with whole item lines (94.1% → 97.1%).
+2. **The model's `other` category caused rejections.** For a bill of misc charges and service fees, the model answered `other`, and the engine rejected the claim under R12. Policy R12 rejects a *printed* ineligible category but sends an *unidentified* one to review. The model may now fill only a reimbursable category; otherwise the bill stays unidentified (97.1% → 100%).
+
+Because those fixes were found on hard-dev, 100% there is optimistic. Hard-test (half of it on two receipt layouts never seen in dev) is the honest number and is measured once, at the final run.
+
+## Baseline B2: the LLM decides alone
+
+`python -m evaluation.llm_baseline --split hard-dev` gives the same model the full policy text, the claim form and the bill text, and asks for a decision and a rule. It has no database, so it cannot see meal history, earlier bills or the employee register.
+
+| Split | Checker (regex + LLM) | LLM decides alone | LLM alone, claims needing no database |
+| --- | ---: | ---: | ---: |
+| hard-dev (102) | 100% | 59.8% | 65.5% (55 / 84) |
+| v2-dev (42) | 100% | 50.0% | 70.0% (21 / 30) |
+
+Twelve of the 144 responses were not a usable decision and count as wrong. Where B2 fails:
+
+| Cause | Examples (correct / total) |
+| --- | --- |
+| Needs data it cannot see | history cap breach 0/3, vendor-variant and near duplicates 0/6, register mismatch or unregistered employee 0/12 |
+| Exact boundaries and missing fields | hotel at exactly ₹4,000 0/3, hotel with nights missing 0/3, bill two days outside travel 0/3 |
+| Format checks | GSTIN wrong by one character 0/3 |
+| New v2 rules | weekend manager note 5/12 |
+
+Even on claims that need no database, the model alone gets about a third wrong. This is the case for the design: the model reads bills, and code and SQL decide.
+
 ## Policy v2
 
 The v2 set has 14 scenarios with 5 variants each: 42 development and 28 sealed held-out claims (tag 'test-sealed-v2'). The scenarios exercise R13, R14, the grade-based caps and rule precedence. Each split is scored under the policy its labels were written for: v1 and hard under v1, v2 under v2.

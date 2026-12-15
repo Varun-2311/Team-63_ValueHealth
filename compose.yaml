@@ -32,5 +32,6 @@ services:
       LLM_BASE_URL: "${LLM_BASE_URL:-}"
       LLM_API_KEY: "${LLM_API_KEY:-}"
       LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_MIN_INTERVAL: "${LLM_MIN_INTERVAL:-}"
 volumes:
   claim-db:
