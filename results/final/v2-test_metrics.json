@@ -1,0 +1,916 @@
+{
+  "checker": {
+    "claims": 28,
+    "decision_accuracy": 1.0,
+    "rule_accuracy": 1.0,
+    "both_correct": 1.0,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 12,
+        "reject": 0,
+        "needs_more_info": 0
+      },
+      "reject": {
+        "approve": 0,
+        "reject": 8,
+        "needs_more_info": 0
+      },
+      "needs_more_info": {
+        "approve": 0,
+        "reject": 0,
+        "needs_more_info": 8
+      }
+    },
+    "by_scenario": {
+      "weekend_with_note": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "weekend_without_note": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "weekday_without_note": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "form_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "unregistered_employee": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "senior_meals_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "g3_meal_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "junior_meal_over_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "senior_hotel_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "g3_hotel_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "form_grade_missing_register_used": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "weekend_and_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "g3_meal_at_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "weekend_reject_outranks_note": {
+        "total": 2,
+        "decision_correct": 2
+      }
+    },
+    "by_slice": {
+      "layout:seen": {
+        "total": 28,
+        "decision_correct": 28
+      },
+      "tag:weekend": {
+        "total": 8,
+        "decision_correct": 8
+      },
+      "tag:pdf": {
+        "total": 7,
+        "decision_correct": 7
+      },
+      "tag:register": {
+        "total": 8,
+        "decision_correct": 8
+      },
+      "tag:grade_cap": {
+        "total": 12,
+        "decision_correct": 12
+      },
+      "tag:multi_bill": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:precedence": {
+        "total": 4,
+        "decision_correct": 4
+      },
+      "tag:boundary": {
+        "total": 2,
+        "decision_correct": 2
+      }
+    },
+    "errors": []
+  },
+  "majority": {
+    "claims": 28,
+    "decision_accuracy": 0.2857142857142857,
+    "rule_accuracy": 0.32142857142857145,
+    "both_correct": 0.14285714285714285,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 0,
+        "reject": 12,
+        "needs_more_info": 0
+      },
+      "reject": {
+        "approve": 0,
+        "reject": 8,
+        "needs_more_info": 0
+      },
+      "needs_more_info": {
+        "approve": 0,
+        "reject": 8,
+        "needs_more_info": 0
+      }
+    },
+    "by_scenario": {
+      "weekend_with_note": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekend_without_note": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekday_without_note": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "form_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "unregistered_employee": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "senior_meals_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "g3_meal_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "junior_meal_over_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "senior_hotel_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "g3_hotel_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "form_grade_missing_register_used": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekend_and_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "g3_meal_at_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekend_reject_outranks_note": {
+        "total": 2,
+        "decision_correct": 2
+      }
+    },
+    "by_slice": {
+      "layout:seen": {
+        "total": 28,
+        "decision_correct": 8
+      },
+      "tag:weekend": {
+        "total": 8,
+        "decision_correct": 2
+      },
+      "tag:pdf": {
+        "total": 7,
+        "decision_correct": 3
+      },
+      "tag:register": {
+        "total": 8,
+        "decision_correct": 0
+      },
+      "tag:grade_cap": {
+        "total": 12,
+        "decision_correct": 6
+      },
+      "tag:multi_bill": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "tag:precedence": {
+        "total": 4,
+        "decision_correct": 2
+      },
+      "tag:boundary": {
+        "total": 2,
+        "decision_correct": 0
+      }
+    },
+    "errors": [
+      {
+        "claim_id": "V01-04",
+        "scenario": "weekend_with_note",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V01-05",
+        "scenario": "weekend_with_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V02-03",
+        "scenario": "weekend_without_note",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V02-05",
+        "scenario": "weekend_without_note",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V03-01",
+        "scenario": "weekday_without_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V03-04",
+        "scenario": "weekday_without_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V04-01",
+        "scenario": "form_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V04-04",
+        "scenario": "form_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V05-01",
+        "scenario": "unregistered_employee",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V05-02",
+        "scenario": "unregistered_employee",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V06-01",
+        "scenario": "senior_meals_within_grade_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V06-03",
+        "scenario": "senior_meals_within_grade_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V09-02",
+        "scenario": "senior_hotel_within_grade_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V09-03",
+        "scenario": "senior_hotel_within_grade_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V10-01",
+        "scenario": "g3_hotel_over_grade_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V10-03",
+        "scenario": "g3_hotel_over_grade_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V11-01",
+        "scenario": "form_grade_missing_register_used",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V11-02",
+        "scenario": "form_grade_missing_register_used",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V12-02",
+        "scenario": "weekend_and_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V12-04",
+        "scenario": "weekend_and_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V13-03",
+        "scenario": "g3_meal_at_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V13-04",
+        "scenario": "g3_meal_at_cap",
+        "expected": [
+          "approve",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V14-02",
+        "scenario": "weekend_reject_outranks_note",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V14-04",
+        "scenario": "weekend_reject_outranks_note",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "reject",
+          "R6"
+        ]
+      }
+    ]
+  },
+  "heuristic": {
+    "claims": 28,
+    "decision_accuracy": 0.32142857142857145,
+    "rule_accuracy": 0.32142857142857145,
+    "both_correct": 0.17857142857142858,
+    "confusion_matrix": {
+      "approve": {
+        "approve": 5,
+        "reject": 7,
+        "needs_more_info": 0
+      },
+      "reject": {
+        "approve": 4,
+        "reject": 4,
+        "needs_more_info": 0
+      },
+      "needs_more_info": {
+        "approve": 7,
+        "reject": 1,
+        "needs_more_info": 0
+      }
+    },
+    "by_scenario": {
+      "weekend_with_note": {
+        "total": 2,
+        "decision_correct": 1
+      },
+      "weekend_without_note": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekday_without_note": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "form_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "unregistered_employee": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "senior_meals_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "g3_meal_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "junior_meal_over_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "senior_hotel_within_grade_cap": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "g3_hotel_over_grade_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "form_grade_missing_register_used": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "weekend_and_grade_mismatch": {
+        "total": 2,
+        "decision_correct": 0
+      },
+      "g3_meal_at_cap": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "weekend_reject_outranks_note": {
+        "total": 2,
+        "decision_correct": 0
+      }
+    },
+    "by_slice": {
+      "layout:seen": {
+        "total": 28,
+        "decision_correct": 9
+      },
+      "tag:weekend": {
+        "total": 8,
+        "decision_correct": 1
+      },
+      "tag:pdf": {
+        "total": 7,
+        "decision_correct": 3
+      },
+      "tag:register": {
+        "total": 8,
+        "decision_correct": 0
+      },
+      "tag:grade_cap": {
+        "total": 12,
+        "decision_correct": 8
+      },
+      "tag:multi_bill": {
+        "total": 2,
+        "decision_correct": 2
+      },
+      "tag:precedence": {
+        "total": 4,
+        "decision_correct": 0
+      },
+      "tag:boundary": {
+        "total": 2,
+        "decision_correct": 2
+      }
+    },
+    "errors": [
+      {
+        "claim_id": "V01-05",
+        "scenario": "weekend_with_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V02-03",
+        "scenario": "weekend_without_note",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V02-05",
+        "scenario": "weekend_without_note",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V03-01",
+        "scenario": "weekday_without_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V03-04",
+        "scenario": "weekday_without_note",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V04-01",
+        "scenario": "form_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V04-04",
+        "scenario": "form_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V05-01",
+        "scenario": "unregistered_employee",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V05-02",
+        "scenario": "unregistered_employee",
+        "expected": [
+          "needs_more_info",
+          "R14"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V07-01",
+        "scenario": "g3_meal_over_grade_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V07-03",
+        "scenario": "g3_meal_over_grade_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V08-02",
+        "scenario": "junior_meal_over_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V08-05",
+        "scenario": "junior_meal_over_cap",
+        "expected": [
+          "reject",
+          "R6"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V09-02",
+        "scenario": "senior_hotel_within_grade_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V09-03",
+        "scenario": "senior_hotel_within_grade_cap",
+        "expected": [
+          "approve",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V10-01",
+        "scenario": "g3_hotel_over_grade_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V10-03",
+        "scenario": "g3_hotel_over_grade_cap",
+        "expected": [
+          "reject",
+          "R9"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V11-01",
+        "scenario": "form_grade_missing_register_used",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V11-02",
+        "scenario": "form_grade_missing_register_used",
+        "expected": [
+          "approve",
+          "R10"
+        ],
+        "predicted": [
+          "reject",
+          "R4"
+        ]
+      },
+      {
+        "claim_id": "V12-02",
+        "scenario": "weekend_and_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V12-04",
+        "scenario": "weekend_and_grade_mismatch",
+        "expected": [
+          "needs_more_info",
+          "R13"
+        ],
+        "predicted": [
+          "approve",
+          "R6"
+        ]
+      },
+      {
+        "claim_id": "V14-02",
+        "scenario": "weekend_reject_outranks_note",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "approve",
+          "R8"
+        ]
+      },
+      {
+        "claim_id": "V14-04",
+        "scenario": "weekend_reject_outranks_note",
+        "expected": [
+          "reject",
+          "R8"
+        ],
+        "predicted": [
+          "approve",
+          "R8"
+        ]
+      }
+    ]
+  }
+}
