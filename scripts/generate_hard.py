@@ -25,6 +25,8 @@ VARIANTS = 5
 TEST_VARIANTS = 2
 SEEN_LAYOUTS = (0, 1, 2)
 UNSEEN_LAYOUTS = (3, 4)  # used only for held-out claims, to measure unseen receipt formats
+NEW_LAYOUT = 5  # added after the final run; sealed before any extractor change (layout-test split)
+LAYOUT_SEED = 65
 PDF_SHARE = 0.25
 CATEGORY_RULE = {"meal": "R6", "cab": "R8", "hotel": "R9", "train": "R10"}
 TAX_RATE = {"meal": Decimal("0.05"), "cab": Decimal("0.05"), "hotel": Decimal("0.12"),
@@ -150,6 +152,19 @@ def render(bill: Bill, layout: int) -> str:
         if bill.service_charge is not None:
             foot += [f"Service Charge: ₹{bill.service_charge:.2f}",
                      f"Amount Paid: ₹{bill.total + bill.service_charge:.2f}"]
+    elif layout == NEW_LAYOUT:  # point-of-sale slip; label wording used by no dev or hard-test layout
+        head = [f"Outlet: {bill.vendor}", f"GST Regn No - {bill.gst}" if bill.gst else None,
+                f"Order No. {bill.number}" if bill.number else None, f"Dated {bill.day:%d.%m.%Y}",
+                f"Expense Head - {category}" if category else None]
+        body = [f"{name} x1   {amount:.2f}" for name, amount in bill.items]
+        body += [f"{label} - {value}" for label, value in (
+            ("Pick-up", bill.pickup), ("Journey", bill.route), ("Room Nights", bill.nights),
+            ("Coach", bill.train_class)) if value is not None]
+        foot = [f"Amount before tax - {bill.subtotal:.2f}", f"IGST - {bill.tax:.2f}",
+                f"Bill Amount - INR {bill.total:.2f}"]
+        if bill.service_charge is not None:
+            foot += [f"Service Charge - {bill.service_charge:.2f}",
+                     f"Amount Received - INR {bill.total + bill.service_charge:.2f}"]
     else:  # tax-invoice style with pipe-separated lines
         head = ["TAX INVOICE", f"Sold by: {bill.vendor}", f"Invoice Date: {bill.day:%Y-%m-%d}",
                 f"Inv. Ref: {bill.number}" if bill.number else None,
@@ -450,6 +465,23 @@ def hard_dataset(split: dict, seed: int = HARD_SEED) -> tuple[dict, dict, list]:
                 kind = "unseen" if layout in UNSEEN_LAYOUTS else "seen"
                 tags = ";".join(scenario.tags + (("pdf",) if as_pdf else ()))
                 labels[name].append((claim["claim_id"], decision, rule, scenario.name, kind, tags))
+    return claims, labels, planted_rows
+
+
+def layout_dataset(seed: int = LAYOUT_SEED) -> tuple[list, list, list]:
+    """One claim per hard scenario, every bill on NEW_LAYOUT: a held-out check of receipt-format generalisation."""
+    claims, labels, planted_rows = [], [], []
+    for index, scenario in enumerate(HARD_SCENARIOS, start=1):
+        claim_id = f"L{index:02d}-01"
+        built, planted = build(scenario, claim_id, seed)
+        planted_rows.extend(planted)
+        as_pdf = random.Random(f"{seed}:layout:{claim_id}").random() < PDF_SHARE
+        rendered_text = [render(bill, NEW_LAYOUT) for bill in built[0][0]["bills"]]
+        for claim, decision, rule in built:
+            sources = [{"pdf_base64": pdf_base64(text)} if as_pdf else {"text": text} for text in rendered_text]
+            claims.append(dict(claim, bills=sources))
+            tags = ";".join(scenario.tags + (("pdf",) if as_pdf else ()))
+            labels.append((claim["claim_id"], decision, rule, scenario.name, "new", tags))
     return claims, labels, planted_rows
 
 

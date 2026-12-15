@@ -15,8 +15,9 @@ from src.store import database_url
 
 COLUMNS = ("claim_id", "decision", "rule_id")
 OUTCOMES = ("approve", "reject", "needs_more_info")
-SPLITS = ("dev", "test", "hard-dev", "hard-test", "v2-dev", "v2-test")
+SPLITS = ("dev", "test", "hard-dev", "hard-test", "v2-dev", "v2-test", "layout-test")
 SEALED_LABELS = {"test": Path("data/sealed/test_labels.csv"), "hard-test": Path("data/sealed/hard_test_labels.csv"),
+                 "layout-test": Path("data/sealed/layout_test_labels.csv"),
                  "v2-test": Path("data/sealed/v2_test_labels.csv")}
 BASELINE_RULE = {"meal": "R6", "cab": "R8", "hotel": "R9", "train": "R10", "other": "R12"}
 
