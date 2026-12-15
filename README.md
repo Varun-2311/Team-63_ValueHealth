@@ -10,7 +10,12 @@ With Python 3.11, Docker and Docker Compose available, run from the repository r
 
     python -m scripts.run
 
-Open the dashboard at [localhost:8000/](http://127.0.0.1:8000/) or the API reference at [localhost:8000/docs](http://127.0.0.1:8000/docs). On first startup the stack seeds 50,000 synthetic history rows and the employee register. No model credentials are needed: without them the checker uses the regex reader only.
+Once the stack is running, open it in your browser (these links work only while the app runs on your machine):
+
+- Dashboard: [http://localhost:8000/](http://localhost:8000/)
+- API reference: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+On first startup the stack seeds 50,000 synthetic history rows and the employee register. No model credentials are needed: without them the checker uses the regex reader only.
 
 Try the sample claim in [examples/meal-claim.json](examples/meal-claim.json):
 
