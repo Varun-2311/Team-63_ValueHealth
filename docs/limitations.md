@@ -1,5 +1,7 @@
 # Known limitations
 
+- **The regex reader does not generalise to unseen receipt layouts.** On the two layouts held back for hard-test it scored 9/34, because their field labels differ from dev; see the [final test run](evaluation.md). The LLM reader is the intended remedy, but it currently fills only a few fields, and the full fix was not measured before the deadline.
+- The Gemini free tier allows 500 requests per model per day. The final hard-test and v2-test LLM runs stopped when it ran out, so test-set numbers with the LLM exist only for the v1 test split.
 - The project runs locally for synthetic data. The API lacks authentication and OCR, and the initial extraction assumes INR and a limited set of receipt formats.
 - Without `LLM_` settings the checker uses regex only (93.1% on hard-dev). With the LLM reader it reaches 100% on hard-dev, but two acceptance bugs were fixed on that set, so the score is optimistic until the hard-test run.
 - The LLM reader depends on an external free-tier API: about 2–8 s per bill, rate limits, and a model that can be withdrawn (`gemini-2.5-flash` was, during the hackathon). Temperature 0 and the response cache keep reruns reproducible; a different model can change results.

@@ -81,6 +81,41 @@ All 144 responses were usable. (A first run got 12 unusable responses, scoring 5
 
 Even on claims that need no database, the model alone gets a quarter to a third wrong (69.0% and 76.7% correct). This is the case for the design: the model reads bills, and code and SQL decide.
 
+## Final test run (sealed splits)
+
+Each sealed split was run once, at commit `a74a449`, after all development work. Outputs are in `results/final/`: predictions per system (`<split>_<system>.csv`, columns `claim_id, decision, rule_id`) and metrics with slices (`<split>_metrics.json`).
+
+| System | test (32) | hard-test (68) | v2-test (28) |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 56.2% | 26.5% | 28.6% |
+| Threshold heuristic | 31.2% | 32.4% | 32.1% |
+| Checker, regex only | 100% | 58.8% | 100% |
+| Checker, regex + LLM | 100% | not completed | not completed |
+
+**Why the LLM runs are incomplete.** The Gemini free tier allows 500 requests per day per model. Development runs, retries and the test runs used it up part-way through the hard-test LLM run and the hard-test B2 run (35 of 68 B2 calls returned HTTP 429). Both were stopped and their partial output discarded rather than scored. The test-split answers that did succeed are in the response cache.
+
+### Error analysis: hard-test, regex checker
+
+| Layout | Correct | Errors |
+| --- | ---: | ---: |
+| Seen in dev (layouts 0–2) | 31 / 34 | 3 |
+| Held back for test (layouts 3–4) | 9 / 34 | 25 |
+
+**Unseen layouts (25 errors, one root cause).** Every error is `needs_more_info` under R1, missing fields. The held-back layouts label fields differently from anything in dev, and the regex labels do not match them:
+
+| Field | Dev layouts | Held-back layout example | Regex left it empty |
+| --- | --- | --- | ---: |
+| Bill number | `Bill No:`, `Invoice:` | `Invoice No: BLC-40122` | 41 / 41 bills |
+| Total | `Total:` | `Total Payable: Rs. 180.91` | 41 / 41 |
+| GSTIN | `GSTIN:` | `GSTIN 36XB…` (no colon) | 41 / 41 |
+| Date | `Date:` | `Bill Date: 08-Dec-2026` | 17 / 41 |
+
+Cab pickup times, hotel nights and train classes were also not found on any of these bills. The rules engine then correctly asks for the missing facts. The decision logic is not at fault; the reader is.
+
+**Seen layouts (3 errors).** Two totals written in words that disagree with the digits were approved (R5 missed) and one indirectly named drink was approved (R7 missed). These are the regex limits found on hard-dev, which the LLM reader fixes there (100% on hard-dev).
+
+**What we would do next.** Let the LLM fill *any* core field regex leaves empty (bill number, date, total, GSTIN, pickup time, nights, train class), each with its own verbatim quote that must visibly contain the value, under the same rule as today: the model reads, code decides. Reading unfamiliar formats is what the model is for, and this needs no layout-specific regex. We prototyped it, but could not measure it before the deadline once the quota ran out. Because hard-test has now been seen, a fair measurement needs a new receipt layout generated and sealed before the change; we did not ship an unmeasured change after the final run.
+
 ## Policy v2
 
 The v2 set has 14 scenarios with 5 variants each: 42 development and 28 sealed held-out claims (tag 'test-sealed-v2'). The scenarios exercise R13, R14, the grade-based caps and rule precedence. Each split is scored under the policy its labels were written for: v1 and hard under v1, v2 under v2.
