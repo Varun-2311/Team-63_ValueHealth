@@ -41,12 +41,12 @@ Decision accuracy on the development splits. The three test splits are sealed an
 | --- | ---: | ---: | ---: |
 | Majority baseline | 56.2% | 26.5% | 28.6% |
 | Threshold heuristic | 31.2% | 45.1% | 40.5% |
-| LLM decides alone (B2) | – | 59.8% | 50.0% |
+| LLM decides alone (B2) | – | 62.7% | 54.8% |
 | Checker, regex only | 100% | 93.1% | 100% |
 | **Checker, regex + LLM** | **100%** | **100%** | **100%** |
 
 - **dev** is the original generated set; **hard-dev** adds messy cases (amounts in words, hidden alcohol, GSTIN typos, near-duplicates, unseen layouts, PDF bills, prompt injection); **v2-dev** tests the kickoff rules under policy v2.
-- **B2** gives `gemini-3.5-flash-lite` the policy text, claim form and bills and asks for the decision. It cannot see history or the register, and even on claims that need no database it gets about a third wrong (65.5% on hard-dev).
+- **B2** gives `gemini-3.5-flash-lite` the policy text, claim form and bills and asks for the decision. It cannot see history or the register, and even on claims that need no database it gets about a quarter to a third wrong (69.0% on hard-dev, 76.7% on v2-dev).
 - Two acceptance bugs in the LLM path were found and fixed on hard-dev, so 100% there is optimistic. Hard-test puts half its claims on two receipt layouts never seen in dev.
 - **Retrieval:** PostgreSQL full-text search puts the correct rule in its top three for 93.75% of dev claims, against 81.25% for plain word overlap.
 
