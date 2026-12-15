@@ -1,5 +1,7 @@
 # Expense Claim Checker
 
+For classifier development, see the [training handoff](TRAINING.md) and [model card](docs/model-card.md).
+
 Track A prototype for reviewing synthetic meals, cabs, hotels and train claims. The checker extracts facts from bill text or text-based PDFs, evaluates a numbered reimbursement policy, and returns a decision, citation and reason. PostgreSQL enforces duplicate identity and computes cross-claim meal totals. The claim, decision and audit record are saved together.
 
 ## Start locally
