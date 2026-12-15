@@ -199,7 +199,7 @@ class DatabaseQATests(unittest.TestCase):
         follow_up = self.store.submit(claim("C-D4", employee_id="E-101", grade="G2", bills=[receipt(number="NEW4", amount="300.00")]))
         self.assertEqual(follow_up.decision, "approve")
 
-    def test_concurrent_duplicate_submissions_and_travel_date_constraint(self):
+    def test_concurrent_duplicate_submissions(self):
         claims = [
             claim(f"C-CONC-{i}", employee_id="E-101" if i == 1 else "E-202",
                   grade="G2" if i == 1 else "G4", bills=[receipt(number="RACE-1", amount="400.00")])
@@ -209,6 +209,7 @@ class DatabaseQATests(unittest.TestCase):
             results = list(executor.map(self.store.submit, claims))
         self.assertCountEqual([(r.decision, r.rule_id) for r in results], [("approve", "R6"), ("reject", "R11")])
 
+    def test_travel_date_constraint(self):
         # Out-of-order travel dates must persist safely without violating DB CHECK constraint and yield R3
         bad_dates = self.store.submit(claim("C-BAD-DATES", travel_start="2026-12-05", travel_end="2026-12-03"))
         self.assertEqual((bad_dates.decision, bad_dates.rule_id), ("needs_more_info", "R3"))
