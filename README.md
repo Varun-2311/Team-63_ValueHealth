@@ -32,6 +32,7 @@ Evaluation and query-plan capture use disposable database schemas. The held-out 
 - [Data model and index rationale](docs/data-model.md) and [synthetic data documentation](DATA.md)
 - [API reference](docs/api.md) and [runbook](docs/runbook.md)
 - [Evaluation](docs/evaluation.md) and [known limitations](docs/limitations.md)
+- [Kickoff requirements](docs/kickoff-requirements.md) and [policy v2](data/policy_v2.md): weekend manager note (R13), employee register check (R14), grade-based meal and hotel caps
 
 The initial branches are stacked in dependency order. The bootstrap branch integrates the data foundation, extraction, PostgreSQL policy engine, API and evaluation, and reproducible setup.
 

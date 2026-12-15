@@ -9,3 +9,12 @@ The history indexes serve three access paths: employee and date range, meals for
 On 50,000 rows, all three initial plans used sequential scans. The indexed run used index-only scans for the employee/date range and daily meal lookup and an index scan for duplicate identity. The captured timings describe a single local run.
 
 At higher volumes, monthly range partitions on 'bill_date' could prune employee/date and exact-identity queries. The date is already part of the unique identity. A near-duplicate lookup across dates would probe multiple partitions. Evaluate that tradeoff against production-like queries before adopting partitioning.
+
+## Policy v2 change
+
+Migration [002_policy_v2.sql](../db/migrations/002_policy_v2.sql) is additive. Startup applies it after 'schema.sql' and 'indexes.sql'.
+
+- **'claim.manager_note'** is a nullable column with no default. In PostgreSQL that is a metadata-only change, so existing claims read as having no note.
+- **'employee'** ('employee_id' primary key, 'grade' with the same CHECK as 'claim.grade', 'manager_id') is the source of truth for grade. The store reads one row by primary key inside the decision transaction. No further index is needed, because the primary key serves the only access path.
+
+Nothing existing was rewritten. 'policy_rule' already keyed rules by '(version, rule_id)', so v2 is 14 new rows alongside the 12 v1 rows, and 'decision.policy_version' records which version decided each claim. The v1 endpoints, the meal-cap SQL, the duplicate indexes and all v1 tests run unchanged. The integration tests pin policy v1 explicitly, and new tests cover v2.
