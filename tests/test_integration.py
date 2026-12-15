@@ -15,7 +15,7 @@ TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 @unittest.skipUnless(TEST_DATABASE_URL, "Set TEST_DATABASE_URL to enable PostgreSQL integration tests.")
 class DatabaseTests(unittest.TestCase):
     def setUp(self):
-        self.store = self.enterContext(isolated_store(TEST_DATABASE_URL))
+        self.store = self.enterContext(isolated_store(TEST_DATABASE_URL, policy_version=1))
         self.store.initialize()
 
     def test_health_submit_read_and_audit(self):

@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from psycopg import sql
 
+from src.rules import LATEST_POLICY_VERSION
 from src.store import LOCK_KEY, Store, database_url
 
 
@@ -49,13 +50,13 @@ def load_seed(store: Store, data: Path, *, if_empty=False) -> None:
 
 
 @contextmanager
-def isolated_store(dsn: str):
+def isolated_store(dsn: str, policy_version: int = LATEST_POLICY_VERSION):
     public = Store(dsn)
     schema = f"eval_{uuid4().hex}"
     with public.connect() as db:
         db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
     try:
-        yield Store(dsn, schema)
+        yield Store(dsn, schema, policy_version)
     finally:
         with public.connect() as db:
             db.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

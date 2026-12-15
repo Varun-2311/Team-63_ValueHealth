@@ -83,12 +83,17 @@ def read_predictions(path: Path) -> dict:
         return rows
 
 
-def predict(data: Path, split: str) -> dict:
+def label_policy(split: str) -> int:
+    """Labels were written under policy v1 for the v1 and hard sets, and under v2 for the v2 set."""
+    return 2 if split.startswith("v2-") else 1
+
+
+def predict(data: Path, split: str, policy_version: int | None = None) -> dict:
     claims = [ClaimInput.model_validate_json(line) for line in (data / f"{split}.jsonl")
               .read_text(encoding="utf-8").splitlines() if line]
     claims.sort(key=lambda item: (item.submitted_at, item.claim_id))
     predictions = {"checker": {}, "majority": {}, "heuristic": {}}
-    with isolated_store(database_url()) as store:
+    with isolated_store(database_url(), policy_version or label_policy(split)) as store:
         store.initialize()
         load_seed(store, data)
         for claim in claims:
@@ -104,13 +109,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=SPLITS, default="dev")
     parser.add_argument("--data", type=Path, default=Path(".data"))
+    parser.add_argument("--policy", type=int, choices=(1, 2),
+                        help="Override the policy version (default: the version the split was labelled under).")
     parser.add_argument("--predictions", type=Path, help="Score a saved CSV without database or model calls.")
     parser.add_argument("--output", type=Path, default=Path(".data/results"))
     args = parser.parse_args()
     if args.predictions:
         predictions = {"checker": read_predictions(args.predictions)}
     else:
-        predictions = predict(args.data, args.split)
+        predictions = predict(args.data, args.split, args.policy)
         for name, rows in predictions.items():
             write_predictions(args.output / f"{args.split}_{name}.csv", rows)
 

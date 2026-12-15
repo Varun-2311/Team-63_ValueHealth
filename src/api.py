@@ -10,7 +10,7 @@ from src.extract import EXTRACTOR_VERSION, BillReadError, ExtractionProvider
 from src.llm import configured_extractor
 from src.models import ClaimInput, Decision
 from src.retrieval import grounded_answer
-from src.rules import POLICY_VERSION
+from src.rules import LATEST_POLICY_VERSION
 from src.store import ClaimExists, Store, database_url
 
 log = logging.getLogger("uvicorn.error")
@@ -50,7 +50,7 @@ class ClaimBodyLimit:
 
 def create_app(store: Store | None = None, provider: ExtractionProvider | None = None) -> FastAPI:
     if store is None:
-        store = Store(database_url())
+        store = Store(database_url(), policy_version=int(os.getenv("POLICY_VERSION", LATEST_POLICY_VERSION)))
         provider = configured_extractor()
     application = FastAPI(title="Expense Claim Checker", version="0.1.0")
     application.add_middleware(ClaimBodyLimit)
@@ -74,7 +74,7 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
 
     @application.get("/version")
     def version():
-        return {"commit_sha": os.getenv("GIT_SHA", "unknown"), "policy_version": POLICY_VERSION,
+        return {"commit_sha": os.getenv("GIT_SHA", "unknown"), "policy_version": store.policy_version,
                 "model_version": provider.model_version if provider else EXTRACTOR_VERSION}
 
     @application.post("/claims", response_model=Decision, status_code=201)
