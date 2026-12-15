@@ -9,16 +9,17 @@ from typing import Protocol
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from src.classifier import classify
 from src.models import BillInput, ExtractedBill
 
 MAX_PDF_BYTES = 5 * 1024 * 1024
 MAX_PDF_PAGES = 25
-AMOUNT = re.compile(r"(?:(?:INR|₹|Rs\.?)\s*)?([0-9][0-9,]{0,14}(?:\.[0-9]{1,2})?)", re.I)
-ITEM_AMOUNT = re.compile(r"(?:\s{2,}|\s+[x×]\s+|\s+-\s+)(\d[\d,]*\.\d{2})$")
+AMOUNT = re.compile(r"(?:(?:INR|Ã¢â€šÂ¹|Rs\.?)\s*)?([0-9][0-9,]{0,14}(?:\.[0-9]{1,2})?)", re.I)
+ITEM_AMOUNT = re.compile(r"(?:\s{2,}|\s+[xÃƒâ€”]\s+|\s+-\s+)(\d[\d,]*\.\d{2})$")
 TOTAL_LABEL = r"grand total|total due|amount due|bill total|total"
 DATE_TOKEN = r"\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}(?:st|nd|rd|th)? [A-Za-z]{3,9} \d{4}"
 CATEGORIES = {
-    "meal": "meal|restaurant|kitchen|cafe|café|thali",
+    "meal": "meal|restaurant|kitchen|cafe|cafÃƒÂ©|thali",
     "cab": "cab|taxi|ride",
     "hotel": "hotel|lodging|guesthouse",
     "train": "train|rail|railway",
@@ -155,6 +156,11 @@ def regex_extract(text: str) -> ExtractedBill:
 def extract_bill(source: BillInput, provider: ExtractionProvider | None = None) -> ExtractedBill:
     text = bill_text(source)
     bill = regex_extract(text)
+    if bill.category is None and not values(text, "category|expense type|service"):
+        descriptions = values(text, "item|description|particulars|route")
+        bill.category = classify(" ".join([bill.vendor or "", *descriptions]))
+        if bill.category:
+            bill.flags.append("category_from_nb")
     if provider is None or not text.strip():
         return bill
     candidate = provider.fields(text)

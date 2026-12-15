@@ -1,5 +1,6 @@
 import logging
 import os
+from src.classifier import MODEL
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
@@ -74,7 +75,7 @@ def create_app(store: Store | None = None, provider: ExtractionProvider | None =
     @application.get("/version")
     def version():
         return {"commit_sha": os.getenv("GIT_SHA", "unknown"), "policy_version": POLICY_VERSION,
-                "model_version": provider.model_version if provider else "regex-v1"}
+                "model_version": provider.model_version if provider else MODEL}
 
     @application.post("/claims", response_model=Decision, status_code=201)
     def submit(claim: ClaimInput):

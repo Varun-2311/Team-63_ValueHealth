@@ -1,4 +1,5 @@
 import os
+from src.classifier import MODEL
 import re
 from datetime import date
 from pathlib import Path
@@ -74,7 +75,7 @@ class Store:
 
     def submit(self, claim: ClaimInput, provider: ExtractionProvider | None = None) -> Decision:
         bills = [extract_bill(source, provider) for source in claim.bills]
-        model_version = provider.model_version if provider else "regex-v1"
+        model_version = provider.model_version if provider else MODEL
         return self.record(claim, bills, model_version)
 
     def record(self, claim: ClaimInput, bills: list[ExtractedBill], model_version: str) -> Decision:

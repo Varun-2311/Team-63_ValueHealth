@@ -2,6 +2,7 @@
 
 import json
 import os
+from src.classifier import MODEL
 import time
 from dataclasses import dataclass
 from urllib.error import HTTPError, URLError
@@ -24,7 +25,7 @@ class ChatExtractor:
 
     @property
     def model_version(self) -> str:
-        return f"regex-v1+{self.model}"
+        return f"{MODEL}+{self.model}"
 
     def fields(self, text: str) -> dict | None:
         if len(text) > 20_000:

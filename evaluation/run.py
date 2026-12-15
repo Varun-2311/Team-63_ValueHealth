@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from src.classifier import MODEL
 import json
 from collections import Counter, defaultdict
 from decimal import Decimal
@@ -84,7 +85,7 @@ def predict(data: Path, split: str) -> dict:
         load_history(store, data / "history.csv")
         for claim in claims:
             bills = [extract_bill(source) for source in claim.bills]
-            result = store.record(claim, bills, "regex-v1")
+            result = store.record(claim, bills, MODEL)
             predictions["checker"][claim.claim_id] = (result.decision, result.rule_id)
             predictions["majority"][claim.claim_id] = ("reject", "R6")
             predictions["heuristic"][claim.claim_id] = baseline(bills)
